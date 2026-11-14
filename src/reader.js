@@ -3343,7 +3343,7 @@ import { commands } from "./runtime/commands.js";
       return ui.shell.frame({
         left: group(`${smaller}${bigger}`),
         main: group(marker),
-        right: group(`${syntax}${theme}${exit}`),
+        right: `${group(syntax)}${group(`${theme}${exit}`)}`,
         classes: "reader-header-shell",
       });
     },
