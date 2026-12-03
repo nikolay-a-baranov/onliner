@@ -1,6 +1,6 @@
 # Onliner Monthly Proofreading Report Analysis Rules
 
-Version note: v0.66 simplifies deadline tooltips to revision evidence lines and highlights the late handoff time. Earlier clarifications remain cumulative. This repository copy also preserves the optional private payroll-table link contract in `links.sheet`.
+Version note: v0.67 requires visible daytime news activity before weekend load can be classified as duty. Earlier clarifications remain cumulative. This repository copy also preserves the optional private payroll-table link contract in `links.sheet`.
 
 ## Purpose
 
@@ -230,6 +230,8 @@ If duty dates are not known, confirm duty when the report shows dense daytime we
 - the pattern spans both weekend days.
 
 Do not mark this pattern as uncertain merely because the user did not manually provide duty dates. Dense multi-section daytime weekend activity is a strong enough signal to confirm duty.
+
+Require at least two `news` rows outside the normal `07:00` and `08:00` morning hours on each inferred duty day. A weekend stack consisting only of morning longreads is not duty, even when it contains at least five materials across several sections. Apply this guard both to dashboard duty signals and automatic payroll classification.
 
 Do not treat all duty rows as separate paid items. They are covered by the duty block unless a specific additional rule applies.
 

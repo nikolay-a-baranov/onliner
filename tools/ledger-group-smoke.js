@@ -130,17 +130,20 @@ const smoke = {
     assert.equal(morningAnomalies.length, 1);
     assert.equal(morningAnomalies[0].count, 2);
     const dutyRows = [
-      ...["people", "sport", "people", "sport", "people"].map((section) => ({ record: { published_at: "2026-09-19T08:00:00", section } })),
-      ...["people", "money", "people", "money", "people", "money"].map((section) => ({ record: { published_at: "2026-09-20T08:00:00", section } })),
+      ...["people", "sport", "people", "sport", "people"].map((section, index) => ({ record: { published_at: `2026-09-19T${index < 2 ? `1${index}:00` : "08:00"}:00`, section, layout: index < 2 ? "news" : "longread" } })),
+      ...["people", "money", "people", "money", "people", "money"].map((section, index) => ({ record: { published_at: `2026-09-20T${index < 2 ? `1${index}:00` : "08:00"}:00`, section, layout: index < 2 ? "news" : "longread" } })),
       ...["people", "people", "people", "people", "people"].map((section) => ({ record: { published_at: "2026-09-26T08:00:00", section } })),
       ...["people", "sport", "people", "sport", "people"].map((section) => ({ record: { published_at: "2026-09-21T08:00:00", section } })),
+      ...["people", "sport", "money", "auto", "tech", "realt"].map((section, index) => ({ record: { published_at: `2026-09-27T0${index % 2 + 7}:00:00`, section, layout: "longread" } })),
     ];
     assert.equal(group.duty.config.minimumRecords, 5);
     assert.equal(group.duty.config.minimumSections, 2);
+    assert.equal(group.duty.config.minimumDaytimeNews, 2);
     const duties = group.analytics.duties(dutyRows);
     assert.equal(duties.length, 2);
     assert.equal(duties[0].date, "2026-09-19");
     assert.equal(duties[0].count, 5);
+    assert.equal(duties[0].daytimeNews, 2);
     assert.equal(duties[0].sectionCount, 2);
     assert.equal(duties[0].sections.join(","), "people,sport");
     assert.equal(duties[0].paired, true);
@@ -176,8 +179,8 @@ const smoke = {
     assert.equal(group.analytics.get(workloadRows, "202609").workload.length, 1);
     const dutyWorkloadRows = [
       ...workloadRows,
-      ...Array.from({ length: 6 }, (_, index) => ({ record: { published_at: `2026-09-12T${String(index + 10).padStart(2, "0")}:00:00`, section: index % 2 ? "people" : "money", metrics: { words: 2500 } } })),
-      ...Array.from({ length: 6 }, (_, index) => ({ record: { published_at: `2026-09-13T${String(index + 10).padStart(2, "0")}:00:00`, section: index % 2 ? "people" : "money", metrics: { words: 2500 } } })),
+      ...Array.from({ length: 6 }, (_, index) => ({ record: { published_at: `2026-09-12T${String(index + 10).padStart(2, "0")}:00:00`, section: index % 2 ? "people" : "money", layout: "news", metrics: { words: 2500 } } })),
+      ...Array.from({ length: 6 }, (_, index) => ({ record: { published_at: `2026-09-13T${String(index + 10).padStart(2, "0")}:00:00`, section: index % 2 ? "people" : "money", layout: "news", metrics: { words: 2500 } } })),
     ];
     assert.equal(group.analytics.workload(dutyWorkloadRows, "202609").some((item) => ["2026-09-12", "2026-09-13"].includes(item.date)), false);
     assert.equal(first.autosaveOnlyCount, 1);

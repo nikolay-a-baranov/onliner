@@ -84,7 +84,7 @@ const profile = {
     const saturdayExtraExcludedSections = Array.isArray(rules.duty?.saturdayExtraExcludedSections) ? rules.duty.saturdayExtraExcludedSections.map(String) : ["people", "money", "sport"];
     return {
       sport: { minimumWeeks: Number(rules.sport?.minimumWeeks || 2), minimumRowsPerWeek: Number(rules.sport?.minimumRowsPerWeek || 2) },
-      duty: { minimumRecords: Number(rules.duty?.minimumRecords || 5), minimumSections: Number(rules.duty?.minimumSections || 2), saturdayExtraEnabled: rules.duty?.saturdayExtraEnabled === true, saturdayExtraExcludedSections },
+      duty: { minimumRecords: Number(rules.duty?.minimumRecords || 5), minimumSections: Number(rules.duty?.minimumSections || 2), minimumDaytimeNews: Number(rules.duty?.minimumDaytimeNews || 2), saturdayExtraEnabled: rules.duty?.saturdayExtraEnabled === true, saturdayExtraExcludedSections },
       smm: { paidThrough: String(rules.smm?.paidThrough || "") },
       replacement: { rate: Number(rules.replacement?.rate || value.rates?.vacation_replacement || 17) },
     };
@@ -219,13 +219,14 @@ const heuristic = {
     const candidates = rows.reduce((map, item) => {
       if (![0, 6].includes(record.weekday(item))) return map;
       const date = record.date(item);
-      const current = map.get(date) || { date, count: 0, sections: new Set() };
+      const current = map.get(date) || { date, count: 0, daytimeNews: 0, sections: new Set() };
       current.count += 1;
+      if (record.layout(item) === "news" && !/^(07|08):\d{2}$/.test(record.time(item))) current.daytimeNews += 1;
       if (record.section(item)) current.sections.add(record.section(item));
       map.set(date, current);
       return map;
     }, new Map());
-    const qualified = [...candidates.values()].filter((item) => item.count >= rules.minimumRecords && item.sections.size >= rules.minimumSections);
+    const qualified = [...candidates.values()].filter((item) => item.count >= rules.minimumRecords && item.sections.size >= rules.minimumSections && item.daytimeNews >= rules.minimumDaytimeNews);
     const dates = new Set(qualified.filter((item) => qualified.some((candidate) => candidate !== item && Math.abs(Date.parse(candidate.date) - Date.parse(item.date)) === 86400000)).map((item) => item.date));
     return { dates, evidence: rows.filter((item) => dates.has(record.date(item))) };
   },

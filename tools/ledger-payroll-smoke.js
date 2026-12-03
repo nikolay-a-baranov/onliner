@@ -32,7 +32,7 @@ const smoke = {
       proofreader: "nb",
       blocks: [{ key: "base", label: "База", amount: 1900, components: [{ type: "section", value: "people" }, { type: "section", value: "money" }] }],
       rates: { sport: 300, duty: 175, duty_smm: 18, duty_sunday: 35, duty_lr: 35, vacation_replacement: 17, xtra_lr: 37.5, xtra_sp: 37.5, xtra_eg: 18, xtra_oc: 18 },
-      rules: { sport: { minimumWeeks: 2, minimumRowsPerWeek: 2 }, duty: { minimumRecords: 5, minimumSections: 2, saturdayExtraEnabled: true, saturdayExtraExcludedSections: ["people", "money", "sport"] }, smm: { paidThrough: "202609" }, replacement: { rate: 17 } },
+      rules: { sport: { minimumWeeks: 2, minimumRowsPerWeek: 2 }, duty: { minimumRecords: 5, minimumSections: 2, minimumDaytimeNews: 2, saturdayExtraEnabled: true, saturdayExtraExcludedSections: ["people", "money", "sport"] }, smm: { paidThrough: "202609" }, replacement: { rate: 17 } },
     };
   },
   run() {
@@ -150,6 +150,8 @@ const smoke = {
       smoke.row("sat-realt-special", "07:00", { date: "2026-09-12", section: "realt", sticky: "left", special: true }),
       smoke.row("sun-sport", "08:00", { date: "2026-09-13", section: "sport" }),
       ...Array.from({ length: 4 }, (_, index) => smoke.row(`sun-${index}`, `1${index}:00`, { date: "2026-09-13", section: index % 2 ? "money" : "people", layout: "news" })),
+      ...Array.from({ length: 6 }, (_, index) => smoke.row(`morning-only-sat-${index}`, index % 2 ? "07:00" : "08:00", { date: "2026-09-19", section: ["people", "money", "sport"][index % 3] })),
+      ...Array.from({ length: 6 }, (_, index) => smoke.row(`morning-only-sun-${index}`, index % 2 ? "07:00" : "08:00", { date: "2026-09-20", section: ["people", "money", "sport"][index % 3] })),
     ];
     const automatic = payroll.calculate({ rows: automaticRows, period: "202609", proofreaderId: "nb", profile: smoke.profile() });
     assert.deepEqual([...automatic.blocks.map((item) => item.key)], ["base", "sport", "duty", "duty_smm"]);

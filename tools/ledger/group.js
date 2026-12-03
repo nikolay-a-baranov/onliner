@@ -297,6 +297,7 @@ const duty = {
     weekdays: [0, 6],
     minimumRecords: 5,
     minimumSections: 2,
+    minimumDaytimeNews: 2,
   },
   rules: {
     weekend(item) {
@@ -308,8 +309,11 @@ const duty = {
     coverage(item) {
       return item.sections.size >= duty.config.minimumSections;
     },
+    activity(item) {
+      return item.daytimeNews >= duty.config.minimumDaytimeNews;
+    },
     get() {
-      return [duty.rules.weekend, duty.rules.volume, duty.rules.coverage];
+      return [duty.rules.weekend, duty.rules.volume, duty.rules.coverage, duty.rules.activity];
     },
   },
   matches(item) {
@@ -319,9 +323,11 @@ const duty = {
     const dates = rows.reduce((map, item) => {
       const date = analytics.date(item);
       const weekday = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`).getUTCDay() : -1;
-      const current = map.get(date) || { type: "duty", date, weekday, count: 0, sections: new Set() };
+      const current = map.get(date) || { type: "duty", date, weekday, count: 0, daytimeNews: 0, sections: new Set() };
       const section = String(item.record?.section || "");
+      const time = String(item.record?.published_at || "").slice(11, 16);
       current.count += 1;
+      if (item.record?.layout === "news" && !/^(07|08):\d{2}$/.test(time)) current.daytimeNews += 1;
       if (section) current.sections.add(section);
       map.set(date, current);
       return map;
@@ -331,6 +337,7 @@ const duty = {
       type: item.type,
       date: item.date,
       count: item.count,
+      daytimeNews: item.daytimeNews,
       sections: [...item.sections].sort(),
       sectionCount: item.sections.size,
       paired: values.some((candidate) => candidate !== item && Math.abs(Date.parse(candidate.date) - Date.parse(item.date)) === 86400000),
