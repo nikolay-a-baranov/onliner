@@ -1,6 +1,6 @@
 # Onliner Monthly Proofreading Report Analysis Rules
 
-Version note: v0.67 requires visible daytime news activity before weekend load can be classified as duty. Earlier clarifications remain cumulative. This repository copy also preserves the optional private payroll-table link contract in `links.sheet`.
+Version note: v0.68 adds an explicit local payment-view toggle without changing payroll classification. Earlier clarifications remain cumulative. This repository copy also preserves the optional private payroll-table link contract in `links.sheet`.
 
 ## Purpose
 
@@ -1687,3 +1687,7 @@ Keep workload-signal calculation available for future rules, but mark its dashbo
 ## v0.65 Clarification: Morning-only multiple-longread signal
 
 The dashboard anomaly for multiple longreads in one `date + section` group counts only morning `longread` rows published during the `07:00` or `08:00` hour. A `longread` published at `09:00` or later must not create or increase this signal. Keep later longreads in the ordinary table and other applicable classifications.
+
+## v0.68 Clarification: Local payment view
+
+The private raw Ledger keeps editorial status and payment classification as separate layers. A local-only payment-view toggle may reveal or hide the table payment column without changing filters, calculated totals, row inclusion, or manual overrides. When the user filters editorial statuses such as `Спецпроект`, `Зелень`, or `Каталог`, the revealed payment column must still distinguish paid row-level extras from rows covered by a fixed block and from non-payable rows. The payment control and private payroll profile remain unavailable in the public runtime.

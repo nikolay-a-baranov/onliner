@@ -460,6 +460,7 @@ th[data-mode-toggle] { cursor: pointer; }
 .raw-payroll-export { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 4px; border: 0; background: transparent; box-shadow: none; }
 .raw-payroll-export:hover, .raw-payroll-export:focus-visible { border-color: transparent; background: transparent; box-shadow: none; }
 .raw-payroll-export img { width: 18px; height: 18px; filter: invert(1); opacity: .72; }
+#rawPayrollView[aria-pressed="true"] img { filter: brightness(0) saturate(100%) invert(79%) sepia(20%) saturate(520%) hue-rotate(72deg) brightness(98%) contrast(88%); opacity: 1; }
 .raw-payroll-action-separator { color: var(--muted); }
 .raw-payroll-row { position: relative; min-width: 72px; min-height: 34px; padding: 4px 7px; border: 0; background: transparent; box-shadow: none; }
 .raw-payroll-row:hover, .raw-payroll-row:focus-visible { border-color: transparent; background: transparent; box-shadow: none; transform: none; }
@@ -703,7 +704,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       <div class="raw-review">
         <div id="rawFilters" class="raw-filters" aria-label="Фильтры публикаций"></div>
         <section id="rawPayroll" class="raw-surface raw-payroll hidden" aria-label="Оплата">
-          <div class="raw-filter-head raw-payroll-head"><div class="raw-filter-title"><button id="rawPayrollTitle" type="button" class="raw-filter-title-action" data-raw-filter-reset="payment" data-active="false" title="Сброс" aria-label="Сбросить фильтр оплаты"><span class="raw-payroll-title-content"><span>Оплата</span><span class="raw-filter-separator">·</span><span id="rawPayrollTotal" class="raw-payroll-total" aria-live="polite"></span></span><img src="../../assets/icons/fluent/filter_dismiss_20_regular.svg" alt=""></button></div><div class="raw-payroll-actions"><button id="rawPayrollExport" class="raw-payroll-export" type="button" title="Скачать правки" aria-label="Скачать правки"><img src="../../assets/icons/fluent/arrow_download_20_regular.svg" alt=""></button><span id="rawPayrollSheetSeparator" class="raw-payroll-action-separator hidden">·</span><a id="rawPayrollSheet" class="raw-payroll-export hidden" target="_blank" rel="noreferrer" title="Таблица оплаты" aria-label="Таблица оплаты"><img src="../../assets/icons/fluent/table_20_regular.svg" alt=""></a></div></div>
+          <div class="raw-filter-head raw-payroll-head"><div class="raw-filter-title"><button id="rawPayrollTitle" type="button" class="raw-filter-title-action" data-raw-filter-reset="payment" data-active="false" title="Сброс" aria-label="Сбросить фильтр оплаты"><span class="raw-payroll-title-content"><span>Оплата</span><span class="raw-filter-separator">·</span><span id="rawPayrollTotal" class="raw-payroll-total" aria-live="polite"></span></span><img src="../../assets/icons/fluent/filter_dismiss_20_regular.svg" alt=""></button></div><div class="raw-payroll-actions"><button id="rawPayrollView" class="raw-payroll-export" type="button" title="Показать оплату в таблице" aria-label="Показать оплату в таблице" aria-pressed="false"><img id="rawPayrollViewIcon" src="../../assets/icons/fluent/money_off_20_regular.svg" alt=""></button><span class="raw-payroll-action-separator">·</span><button id="rawPayrollExport" class="raw-payroll-export" type="button" title="Скачать правки" aria-label="Скачать правки"><img src="../../assets/icons/fluent/arrow_download_20_regular.svg" alt=""></button><span id="rawPayrollSheetSeparator" class="raw-payroll-action-separator hidden">·</span><a id="rawPayrollSheet" class="raw-payroll-export hidden" target="_blank" rel="noreferrer" title="Таблица оплаты" aria-label="Таблица оплаты"><img src="../../assets/icons/fluent/table_20_regular.svg" alt=""></a></div></div>
           <div id="rawPayrollLines" class="raw-payroll-lines"></div>
         </section>
       </div>
@@ -764,7 +765,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
   const state = {
     mode: "empty",
     data: null,
-    raw: { data: null, selected: "", warnings: [], metric: "words", payroll: null, paymentComponent: "", filters: { date: "", section: "", layout: "", sticky: "", author: "", tag: "", signal: "", payment: "" }, modes: { section: "emoji", layout: "emoji", signal: "emoji" } },
+    raw: { data: null, selected: "", warnings: [], metric: "words", payroll: null, paymentVisible: false, paymentComponent: "", filters: { date: "", section: "", layout: "", sticky: "", author: "", tag: "", signal: "", payment: "" }, modes: { section: "emoji", layout: "emoji", signal: "emoji" } },
     rows: [],
     reportLines: [],
     eventLineKey: "",
@@ -795,13 +796,14 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
   const ledgerSchema = "onliner.monthly.ledger.v3";
   const ledgerStorageKey = "onliner-ledger-pending";
   const runtime = {
+    localHosts: Object.freeze(["localhost", "127.0.0.1", "futro-s920.jackalope-smoot.ts.net"]),
     profiles: Object.freeze({
       local: Object.freeze({ archive: true, payroll: true, periodPicker: true }),
       public: Object.freeze({ archive: false, payroll: false, periodPicker: false }),
     }),
     mode() {
       const host = location.hostname.toLowerCase();
-      return host === "localhost" || host === "127.0.0.1" || host.endsWith(".local") ? "local" : "public";
+      return runtime.localHosts.includes(host) || host.endsWith(".local") ? "local" : "public";
     },
     enabled(feature = "") {
       return runtime.profiles[runtime.mode()][feature] === true;
@@ -1021,9 +1023,16 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       const table = byId("rawTable");
       const columns = document.querySelectorAll("#rawTable .raw-pay-column");
       const active = Boolean(current);
+      const visible = active && state.raw.paymentVisible;
+      const view = byId("rawPayrollView");
       panel.classList.toggle("hidden", !active);
-      table.dataset.payroll = String(active);
-      columns.forEach((column) => column.classList.toggle("hidden", !active));
+      table.dataset.payroll = String(visible);
+      columns.forEach((column) => column.classList.toggle("hidden", !visible));
+      view.classList.toggle("hidden", !active);
+      view.setAttribute("aria-pressed", String(visible));
+      view.setAttribute("title", visible ? "Скрыть оплату в таблице" : "Показать оплату в таблице");
+      view.setAttribute("aria-label", visible ? "Скрыть оплату в таблице" : "Показать оплату в таблице");
+      byId("rawPayrollViewIcon").src = visible ? "../../assets/icons/fluent/money_20_regular.svg" : "../../assets/icons/fluent/money_off_20_regular.svg";
       localPayroll.syncSheet();
       if (!current) {
         byId("rawPayrollTotal").textContent = "";
@@ -2448,7 +2457,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         byId("rawSummary").innerHTML = "";
         byId("rawFilters").innerHTML = "";
         byId("rawAnalytics").innerHTML = "";
-        byId("rawRows").innerHTML = `<tr><td class="raw-empty" colspan="${state.raw.payroll ? 6 : 5}">В roster нет корректоров</td></tr>`;
+        byId("rawRows").innerHTML = `<tr><td class="raw-empty" colspan="${state.raw.payroll && state.raw.paymentVisible ? 6 : 5}">В roster нет корректоров</td></tr>`;
         localPayroll.render();
         return;
       }
@@ -2460,7 +2469,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       byId("rawSummary").innerHTML = [raw.stat("Записи", shown), raw.stat("Общий объём", money(words)), raw.stat("Средний объём", money(averageWords))].join("");
       raw.filters(result.rows, transition);
       rawAnalytics.render(result.rows);
-      byId("rawRows").innerHTML = rows.length ? rows.map(raw.row).join("") : `<tr><td class="raw-empty" colspan="${state.raw.payroll ? 6 : 5}">По выбранным фильтрам публикаций нет</td></tr>`;
+      byId("rawRows").innerHTML = rows.length ? rows.map(raw.row).join("") : `<tr><td class="raw-empty" colspan="${state.raw.payroll && state.raw.paymentVisible ? 6 : 5}">По выбранным фильтрам публикаций нет</td></tr>`;
       localPayroll.render();
     },
     load(data) {
@@ -2468,7 +2477,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       const selected = state.raw.selected;
       app.resetData();
       state.mode = "raw";
-      state.raw = { data: validated.data, selected: group.proofreader.select(validated.data, selected), warnings: validated.warnings, metric: "words", payroll: null, paymentComponent: "", filters: { date: "", section: "", layout: "", sticky: "", author: "", tag: "", signal: "", payment: "" }, modes: { section: "emoji", layout: "emoji", signal: "emoji" } };
+      state.raw = { data: validated.data, selected: group.proofreader.select(validated.data, selected), warnings: validated.warnings, metric: "words", payroll: null, paymentVisible: false, paymentComponent: "", filters: { date: "", section: "", layout: "", sticky: "", author: "", tag: "", signal: "", payment: "" }, modes: { section: "emoji", layout: "emoji", signal: "emoji" } };
       document.body.dataset.loaded = "true";
       document.body.dataset.sourceMode = "raw";
       byId("brandButton").setAttribute("aria-label", "Сброс");
@@ -2660,7 +2669,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
     resetData() {
       state.mode = "empty";
       state.data = null;
-      state.raw = { data: null, selected: "", warnings: [], metric: "words", payroll: null, paymentComponent: "", filters: { date: "", section: "", layout: "", sticky: "", author: "", tag: "", signal: "", payment: "" }, modes: { section: "emoji", layout: "emoji", signal: "emoji" } };
+      state.raw = { data: null, selected: "", warnings: [], metric: "words", payroll: null, paymentVisible: false, paymentComponent: "", filters: { date: "", section: "", layout: "", sticky: "", author: "", tag: "", signal: "", payment: "" }, modes: { section: "emoji", layout: "emoji", signal: "emoji" } };
       state.rows = [];
       state.quick = false;
       state.candidateQuick = false;
@@ -2833,6 +2842,10 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         domEvent.target.click();
       });
       byId("rawPayrollExport").addEventListener("click", localPayroll.export);
+      byId("rawPayrollView").addEventListener("click", () => {
+        state.raw.paymentVisible = !state.raw.paymentVisible;
+        raw.render();
+      });
       byId("exportMenu").addEventListener("click", (domEvent) => {
         const button = domEvent.target.closest("[data-export]");
         if (!button) return;

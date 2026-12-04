@@ -3,6 +3,7 @@ import { ledgerGroup } from "./group.js";
 import { ledgerPayroll } from "./payroll.js";
 
 const state = { index: [], data: null, profile: null, period: "", pace: 100, assignments: {}, result: null };
+const localHosts = ["localhost", "127.0.0.1", "futro-s920.jackalope-smoot.ts.net"];
 const sectionNames = { people: "Люди", sport: "Спорт", money: "Кошелёк", auto: "Авто", tech: "Течь", realt: "Недвига" };
 const ownerNames = { nikolai: "Николай", "other-duty": "Другой дежурный", unknown: "Не назначено" };
 
@@ -48,7 +49,7 @@ const html = {
 const source = {
   allowed() {
     const host = location.hostname.toLowerCase();
-    return host === "localhost" || host === "127.0.0.1" || host.endsWith(".local");
+    return localHosts.includes(host) || host.endsWith(".local");
   },
   url(value = "") {
     return new URL(value, location.href);

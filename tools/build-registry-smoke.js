@@ -145,6 +145,7 @@ const smoke = {
     assert.match(ledger, /globalThis\.__ONLINER_LEDGER_GROUP__ = ledgerGroup/);
     assert.match(ledger, /globalThis\.__ONLINER_LEDGER_PAYROLL__ = ledgerPayroll/);
     assert.match(ledger, /id="rawPayroll" class="raw-surface raw-payroll hidden"/);
+    assert.match(ledger, /id="rawPayrollView"[\s\S]*?money_off_20_regular\.svg/);
     assert.match(ledger, /id="rawPayrollExport"/);
     assert.match(ledger, /<span>Оплата<\/span><span class="raw-filter-separator">·<\/span><span id="rawPayrollTotal"/);
     assert.doesNotMatch(ledger, /rawPayrollSummary|raw-payroll-summary/);
@@ -187,6 +188,9 @@ const smoke = {
     assert.match(ledger, /id="rawPayrollTitle"[^>]*class="raw-filter-title-action" data-raw-filter-reset="payment" data-active="false"/);
     assert.doesNotMatch(ledger, /rawPayrollResetWrap|raw-filter-reset-wrap/);
     assert.match(ledger, /byId\("rawPayrollTotal"\)\.textContent = money\(current\.totals\.amount\)/);
+    assert.match(ledger, /const visible = active && state\.raw\.paymentVisible/);
+    assert.match(ledger, /money_20_regular\.svg" : "[^\"]*money_off_20_regular\.svg/);
+    assert.match(ledger, /state\.raw\.paymentVisible = !state\.raw\.paymentVisible/);
     assert.match(ledger, /section: sectionLabels/);
     assert.match(ledger, /section: sectionIcons/);
     assert.doesNotMatch(ledger, /section: \{ people: "busts-in-silhouette"/);
@@ -413,6 +417,7 @@ const smoke = {
     assert.match(ledger, /raw\.period\(entry\.period\)/);
     assert.match(ledger, /const interactive = runtime\.enabled\("periodPicker"\) && localArchive\.datasets\.length > 0/);
     assert.match(ledger, /public: Object\.freeze\(\{ archive: false, payroll: false, periodPicker: false \}\)/);
+    assert.match(ledger, /futro-s920\.jackalope-smoot\.ts\.net/);
     assert.match(ledger, /if \(!runtime\.enabled\("archive"\)\) return false/);
     assert.match(ledger, /return runtime\.enabled\("payroll"\)/);
     assert.match(ledger, /\.table-scroll \{[^}]*scroll-snap-type: y mandatory; scroll-padding-top: 52px;/);
@@ -439,7 +444,7 @@ const smoke = {
     assert.match(ledger, /emojiImage\("signal", value, false\)/);
     assert.doesNotMatch(ledger, /item\.session/);
     assert.doesNotMatch(ledger, /Оценка от предыдущей ревизии/);
-    assert.match(ledger, /colspan="\$\{state\.raw\.payroll \? 6 : 5\}"/);
+    assert.match(ledger, /colspan="\$\{state\.raw\.payroll && state\.raw\.paymentVisible \? 6 : 5\}"/);
     assert.match(ledger, /class="date-stack raw-date-stack"/);
     assert.match(ledger, /class="muted">\$\{escapeHtml\(formatWeekdayFull\(value\).*formatDate\(value\).*published\.time/);
     assert.match(ledger, /const labelText = .*\? day : ""/);
