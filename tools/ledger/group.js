@@ -221,6 +221,12 @@ const replacement = {
       && String(record.layout || "") === "longread"
       && replacement.config.morningTimes.includes(published.time);
   },
+  morningNews(record = {}) {
+    const published = replacement.published(record);
+    return replacement.weekday(record)
+      && String(record.layout || "") === "news"
+      && replacement.config.morningTimes.includes(published.time);
+  },
   dayNews(record = {}) {
     const published = replacement.published(record);
     return replacement.weekday(record)
@@ -245,9 +251,10 @@ const replacement = {
   },
   get(record = {}, eveningDates = new Set()) {
     const morning = replacement.morningTech(record);
+    const morningSignal = morning || replacement.morningNews(record);
     const evening = eveningDates.has(replacement.published(record).date) && replacement.eveningMaterial(record);
     return [
-      morning ? "morning_replacement" : "",
+      morningSignal ? "morning_replacement" : "",
       replacement.dayNews(record) ? "day_replacement" : "",
       evening ? "evening_replacement" : "",
       morning || evening ? "vacation_replacement" : "",
@@ -255,7 +262,7 @@ const replacement = {
   },
   reason(record = {}, value = "") {
     if (value === "vacation_replacement") return "Замена";
-    if (value === "morning_replacement" && replacement.morningTech(record)) return "Утро";
+    if (value === "morning_replacement" && (replacement.morningTech(record) || replacement.morningNews(record))) return "Утро";
     if (value === "evening_replacement" && replacement.eveningMaterial(record)) return "Вечер";
     if (value !== "day_replacement") return "";
     if (replacement.dayNews(record)) return "День";

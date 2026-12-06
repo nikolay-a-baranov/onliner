@@ -416,10 +416,12 @@ th[data-mode-toggle] { cursor: pointer; }
 .raw-picker { width: 280px; max-width: 100%; }
 .raw-picker select { width: 100%; }
 .raw-picker-period { position: relative; grid-column: 1; justify-self: start; }
-.raw-picker-period select { color: transparent; }
-.raw-period-value { position: absolute; inset: 0; display: flex; align-items: center; min-height: 40px; padding: 0 48px 0 14px; pointer-events: none; white-space: nowrap; }
-.raw-picker-period[data-interactive="false"] .raw-period-value { position: static; border: 1px solid var(--border); border-radius: 999px; padding-right: 14px; background: var(--card); }
+.raw-picker.raw-picker-period select { color: transparent; }
+.raw-picker.raw-picker-period select:hover, .raw-picker.raw-picker-period select:focus, .raw-picker.raw-picker-period select:focus-visible { color: transparent; }
+.raw-period-value { position: absolute; inset: 0; display: flex; align-items: center; min-height: 40px; padding: 0 48px 0 14px; color: var(--text); font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; pointer-events: none; white-space: nowrap; }
+.raw-picker-period[data-interactive="false"] .raw-period-value { position: static; min-height: 48px; padding-right: 14px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255,255,255,.08); }
 .raw-picker-period[data-interactive="false"] select { display: none; }
+.raw-picker-period[data-interactive="false"]::after { content: none; }
 .raw-top-reset { width: 72px; min-height: 48px; display: flex; align-items: stretch; justify-content: center; }
 .raw-top-reset { grid-column: 2; }
 .raw-picker-proofreader { grid-column: 3; justify-self: end; }
@@ -456,6 +458,8 @@ th[data-mode-toggle] { cursor: pointer; }
 .raw-payroll-component:hover, .raw-payroll-component:focus-visible { border: 0; background: transparent; box-shadow: none; transform: none; }
 .raw-payroll-separator, .raw-payroll-equation { color: var(--muted); }
 .raw-payroll-count { color: var(--soft); font-variant-numeric: tabular-nums; }
+.raw-payroll-excluded { display: inline-flex; align-items: center; justify-content: center; color: var(--bad); }
+.raw-payroll-excluded svg { width: 20px; height: 20px; fill: currentColor; }
 .raw-payroll-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; }
 .raw-payroll-export { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 4px; border: 0; background: transparent; box-shadow: none; }
 .raw-payroll-export:hover, .raw-payroll-export:focus-visible { border-color: transparent; background: transparent; box-shadow: none; }
@@ -511,6 +515,7 @@ th[data-mode-toggle] { cursor: pointer; }
 .raw-day-point { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .raw-day-point:hover, .raw-day-point:focus-visible { border-color: transparent; background: transparent; box-shadow: none; transform: none; }
 .raw-day-dot { position: absolute; left: 50%; bottom: var(--point-y); width: 7px; height: 7px; border: 1px solid var(--surface-analytics-chart-primary-active); border-radius: 50%; background: var(--surface-analytics-chart-primary); transform: translate(-50%, 50%); transition: width .16s ease, height .16s ease, background .16s ease, filter .16s ease; }
+.raw-day-dot[data-extra="true"]::after { content: ""; position: absolute; inset: -4px; border: 1px solid var(--surface-analytics-chart-primary); border-radius: 50%; opacity: .78; }
 .raw-day-dot[data-zero="true"] { border-color: var(--surface-analytics-chart-primary); background: var(--surface-analytics-chart-canvas); }
 .raw-day-point:hover .raw-day-dot, .raw-day-point:focus-visible .raw-day-dot, .raw-day-point[data-active="true"] .raw-day-dot { width: 11px; height: 11px; border-color: var(--surface-analytics-chart-primary-active); background: var(--surface-analytics-chart-primary-active); filter: var(--surface-selection-glow-media-filter); }
 .raw-day-signals { position: absolute; left: 50%; bottom: var(--point-y); display: inline-flex; align-items: center; transform: translate(-50%, calc(50% - 13px)); pointer-events: none; }
@@ -863,6 +868,8 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       const count = Number(item.count || 1);
       const rate = Number(item.rate || item.amount || 0);
       const amount = Number(item.amount || 0);
+      if (item.review) return `${labelText} · ×${count}`;
+      if (item.aggregate) return `${labelText} · ×${count} · ${money(amount)}`;
       if (item.material || count > 1) return `${labelText} · ${money(rate)}×${count}=${money(amount)}`;
       return `${labelText} · ${money(amount)}`;
     },
@@ -942,9 +949,32 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
     material(id = "") {
       return state.raw.payroll?.materials.find((item) => item.id === id) || null;
     },
+    paidExtras() {
+      const materials = (state.raw.payroll?.materials || []).filter((item) => item.paid && item.toggleable && item.layout === "longread");
+      if (!materials.length) return null;
+      return {
+        key: "paid_extras",
+        label: "Платные допы",
+        count: materials.length,
+        amount: materials.reduce((sum, item) => sum + Number(item.amount || 0), 0),
+        aggregate: true,
+      };
+    },
+    excludedExtras() {
+      const materials = (state.raw.payroll?.materials || []).filter((item) => item.toggleable && !item.paid);
+      if (!materials.length) return null;
+      return {
+        key: "excluded_extras",
+        label: "Исключённые",
+        count: materials.length,
+        review: true,
+      };
+    },
     matches(item = {}, key = "", selectedComponent = "") {
-      const line = state.raw.payroll?.lines.find((entry) => entry.key === key);
       const material = localPayroll.material(payroll.record.id(item));
+      if (key === "paid_extras") return Boolean(material?.paid && material.toggleable && item?.record?.layout === "longread");
+      if (key === "excluded_extras") return Boolean(material?.toggleable && !material.paid);
+      const line = state.raw.payroll?.lines.find((entry) => entry.key === key);
       if (!line || !material) return false;
       const components = Array.isArray(line.components) ? line.components : [];
       const selected = components.find((component) => `${component.type}:${component.value}` === selectedComponent) || null;
@@ -953,6 +983,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         if (selected) return componentMatches;
         return material.coverage?.key === key || components.some((component) => raw.matches(item, component.type, component.value));
       }
+      if (key === "overnight_load") return material.coverage?.key === key;
       if (line.material) return material.paid && material.bucket === key && componentMatches;
       const base = components.some((component) => component.type === "section" && component.value === "people") && components.some((component) => component.type === "section" && component.value === "money");
       if (base) return material.coverage?.key === "base" && componentMatches;
@@ -1008,14 +1039,18 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         const active = state.raw.filters.payment === item.key && state.raw.paymentComponent === value;
         return visual ? `<button type="button" class="raw-payroll-component" data-ui-selection-glow data-raw-payment-key="${escapeHtml(item.key)}" data-raw-payment-component="${escapeHtml(value)}" data-active="${active}" aria-pressed="${active}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${visual}</button>` : "";
       }).filter(Boolean);
-      const fallback = emojiImage("bucket", item.key, item.label);
+      const fallback = item.key === "excluded_extras"
+        ? `<span class="raw-payroll-excluded">${glyphSvg(glyphs.certificateOff)}</span>`
+        : emojiImage("bucket", item.key, item.label);
       const visual = components.length
         ? `<span class="raw-payroll-components">${components.join(`<span class="raw-payroll-separator">·</span>`)}</span>`
         : fallback || `<span>${escapeHtml(item.label)}</span>`;
-      const count = item.key !== "duty_sunday" && Number(item.count || 1) > 1 ? `<span class="raw-payroll-count">×${Number(item.count)}</span>` : "";
+      const counted = item.aggregate || item.review || item.key !== "duty_sunday" && Number(item.count || 1) > 1;
+      const count = counted ? `<span class="raw-payroll-count">×${Number(item.count || 1)}</span>` : "";
       const active = state.raw.filters.payment === item.key;
       const title = tooltip.payment(item);
-      return `<div class="raw-payroll-block" role="button" tabindex="0" data-raw-filter="payment" data-raw-filter-value="${escapeHtml(item.key)}" data-active="${active}" aria-pressed="${active}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${visual}${count}<span class="raw-payroll-equation">=</span><span class="raw-payroll-amount">${money(item.amount)}</span></div>`;
+      const amount = item.review ? "" : `<span class="raw-payroll-equation">=</span><span class="raw-payroll-amount">${money(item.amount)}</span>`;
+      return `<div class="raw-payroll-block" role="button" tabindex="0" data-raw-filter="payment" data-raw-filter-value="${escapeHtml(item.key)}" data-active="${active}" aria-pressed="${active}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${visual}${count}${amount}</div>`;
     },
     render() {
       const current = state.raw.payroll;
@@ -1042,7 +1077,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       }
       byId("rawPayrollTotal").textContent = money(current.totals.amount);
       byId("rawPayrollTitle").dataset.active = String(Boolean(state.raw.filters.payment));
-      byId("rawPayrollLines").innerHTML = current.lines.map(localPayroll.line).join("");
+      byId("rawPayrollLines").innerHTML = [localPayroll.excludedExtras(), localPayroll.paidExtras(), ...current.lines].filter(Boolean).map(localPayroll.line).join("");
     },
   };
   const escapeHtml = (value) => text(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char]));
@@ -1202,25 +1237,25 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       base: "База", sport: "Спорт", duty: "Дежурство", duty_smm: "SMM",
       duty_sunday: "Воскрес", duty_lr: "Лапоть", duty_traffic: "Трафик", sub_long: "Замена",
       sub_day: "Обед", xtra_sp: "Спец", xtra_eg: "Зелень",
-      xtra_oc: "Каталог", xtra_lr: "Допы", none: "—", excluded: "Мимо",
+      xtra_oc: "Каталог", xtra_lr: "Допы", paid_extras: "Платные допы", none: "—", excluded: "Мимо",
     },
     status: { regular: "Текст", longread: "Лонг", sp: "Спецпроект", eg: "Зелень", oc: "Каталог", refresh: "Древность", duplicate: "Дубль", excluded: "Мимо", confirmed: "Подтверждено", candidate: "Кандидат", manual: "Вручную" },
     role: { main: "Основной", side: "Дополнительный", single: "Основной", third: "Третий", tertiary: "Третий", none: "—" },
     layout: group.terminology.layout,
     section: sectionLabels,
     sticky: { left: "Слева", right: "Справа", none: "Без лепки" },
-    signal: { special: group.terminology.editorial.sp, evergreen: group.terminology.editorial.eg, catalog: group.terminology.editorial.ct, late_handoff: "Дедлайн", shared_review: "Несколько корректоров", madtest: "Тест", duty: "Дежурство", duty_smm: "SMM", second_text: "Второй текст", third_text: "Третий текст", workload: "Нагрузка", morning_replacement: "Утро", day_replacement: "День", evening_replacement: "Вечер", vacation_replacement: "Замена" },
+    signal: { special: group.terminology.editorial.sp, evergreen: group.terminology.editorial.eg, catalog: group.terminology.editorial.ct, paid_special: "Платный спецпроект", paid_evergreen: "Платная зелень", foreign_longread: "Другой раздел", late_handoff: "Дедлайн", shared_review: "Несколько корректоров", madtest: "Тест", duty: "Дежурство", duty_smm: "SMM", second_text: "Второй текст", third_text: "Третий текст", workload: "Нагрузка", morning_replacement: "Утро", day_replacement: "День", evening_replacement: "Вечер", vacation_replacement: "Замена", overnight_load: "Вечер + утро" },
     time: { morning: "Утро", day: "День", evening: "Вечер", other: "Другое" },
     pay: { true: "Да", false: "Нет" },
   };
   const emojiMaps = {
     status: { regular: "page-facing-up", longread: "newspaper", sp: "admission-tickets", eg: "evergreen-tree", oc: "shopping-cart", refresh: "man-zombie", duplicate: "cyclone", excluded: "prohibited", confirmed: "check-mark-button", candidate: "question-mark-button", manual: "writing-hand" },
     section: sectionIcons,
-    bucket: { base: "trophy", sport: "sports-medal", duty: "calendar", duty_smm: "mobile-phone", duty_sunday: "sun", duty_lr: "hiking-boot", duty_traffic: "vertical-traffic-light", sub_long: "honeybee", sub_day: "shallow-pan-of-food", xtra_sp: "admission-tickets", xtra_eg: "evergreen-tree", xtra_oc: "shopping-cart", xtra_lr: "ant", none: "white-circle" },
+    bucket: { base: "trophy", sport: "sports-medal", duty: "calendar", duty_smm: "mobile-phone", duty_sunday: "sun", duty_lr: "hiking-boot", duty_traffic: "vertical-traffic-light", sub_long: "honeybee", sub_day: "shallow-pan-of-food", xtra_sp: "admission-tickets", xtra_eg: "evergreen-tree", xtra_oc: "shopping-cart", xtra_lr: "ant", paid_extras: "money-bag", none: "white-circle" },
     time: { morning: "waning-crescent-moon", day: "shallow-pan-of-food", evening: "waxing-gibbous-moon", other: "shallow-pan-of-food" },
     layout: { longread: "newspaper", news: "rolled-up-newspaper", photoreport: "camera-with-flash" },
     sticky: { left: "left-arrow", right: "right-arrow", none: "white-circle" },
-    signal: { special: "admission-tickets", evergreen: "evergreen-tree", catalog: "shopping-cart", late_handoff: "timer-clock", shared_review: "busts-in-silhouette", madtest: "test-tube", duty: "safety-vest", duty_smm: "speech-balloon", second_text: "2nd-place-medal", third_text: "3rd-place-medal", workload: "chart-increasing", morning_replacement: "fog", day_replacement: "cityscape", evening_replacement: "cityscape-at-dusk", vacation_replacement: "ring-buoy" },
+    signal: { special: "admission-tickets", evergreen: "evergreen-tree", catalog: "shopping-cart", paid_special: "admission-tickets", paid_evergreen: "evergreen-tree", foreign_longread: "compass", late_handoff: "timer-clock", shared_review: "busts-in-silhouette", madtest: "test-tube", duty: "safety-vest", duty_smm: "speech-balloon", second_text: "2nd-place-medal", third_text: "3rd-place-medal", workload: "chart-increasing", morning_replacement: "fog", day_replacement: "cityscape", evening_replacement: "cityscape-at-dusk", vacation_replacement: "ring-buoy", overnight_load: "last-quarter-moon" },
     role: { main: "1st-place-medal", single: "1st-place-medal", side: "2nd-place-medal", third: "3rd-place-medal", tertiary: "3rd-place-medal", base: "trophy" },
   };
   const label = (type, value) => {
@@ -2185,6 +2220,8 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       const payment = localPayroll.material(payroll.record.id(item));
       if (payment?.secondText) values.add("second_text");
       if (payment?.thirdText) values.add("third_text");
+      if (payment?.foreignSection) values.add("foreign_longread");
+      if (payment?.overnightLoad) values.add("overnight_load");
       const duty = state.raw.payroll?.signals?.dutyDates?.includes(raw.date(item?.record || {}).date);
       if (duty) {
         values.add("duty");
@@ -2250,7 +2287,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         section: ["people", "sport", "money", "auto", "tech", "realt"],
         layout: ["news", "longread", "photoreport", "none"],
         sticky: ["left", "right", "none"],
-        signal: ["late_handoff", "shared_review", "madtest", "second_text", "third_text", "special", "catalog", "evergreen"],
+        signal: ["late_handoff", "shared_review", "madtest", "second_text", "third_text", "foreign_longread", "special", "catalog", "evergreen"],
       }[type] || [];
       return [...counts.entries()].sort(([left], [right]) => {
         const leftIndex = order.includes(left) ? order.indexOf(left) : order.length;
@@ -2331,7 +2368,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       const types = raw.filterEntries(rows, "signal", ["special", "catalog", "evergreen"]).map((entry) => ({ ...entry, compact: true }));
       const sticky = raw.filterEntries(rows, "sticky", ["left", "right"]).map((entry) => ({ ...entry, compact: true }));
       const materials = [...sections, ...layouts, ...types, ...sticky];
-      const signals = raw.signalEntries(rows, ["late_handoff", "shared_review", "madtest", "second_text", "third_text", "morning_replacement", "day_replacement", "evening_replacement"]).map((entry) => ({ ...entry, compact: true, tooltip: raw.signalFilterTitle(rows, entry), tooltipHtml: entry.value === "late_handoff" ? raw.deadlineFilterHtml(rows) : "" }));
+      const signals = raw.signalEntries(rows, ["late_handoff", "shared_review", "madtest", "second_text", "third_text", "foreign_longread", "morning_replacement", "day_replacement", "evening_replacement"]).map((entry) => ({ ...entry, compact: true, tooltip: raw.signalFilterTitle(rows, entry), tooltipHtml: entry.value === "late_handoff" ? raw.deadlineFilterHtml(rows) : "" }));
       const personal = state.raw.selected !== group.aggregate.id;
       const duties = personal ? raw.dutyButtons(rows) : "";
       const workload = personal && state.raw.selected === "nb" ? `<span data-ui-availability="deferred" hidden>${raw.workloadButtons(rows)}</span>` : "";
@@ -2367,7 +2404,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       }).filter(Boolean).join(`<span class="title-proofreader-separator">/</span>`);
     },
     tableSignals(item = {}) {
-      const allowed = ["late_handoff", "shared_review", "second_text", "third_text", "morning_replacement", "day_replacement", "evening_replacement", "vacation_replacement", "madtest"];
+      const allowed = ["late_handoff", "shared_review", "second_text", "third_text", "foreign_longread", "morning_replacement", "day_replacement", "evening_replacement", "vacation_replacement", "overnight_load", "madtest"];
       const replacements = ["vacation_replacement", "morning_replacement", "day_replacement", "evening_replacement"];
       return raw.signals(item).filter((value) => allowed.includes(value)).sort((left, right) => {
         const leftIndex = replacements.includes(left) ? replacements.indexOf(left) : replacements.length;
@@ -2492,6 +2529,20 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
   };
   const rawAnalytics = {
     metrics: { words: "Слова", count: "Материалы" },
+    extras(rows = []) {
+      const visible = new Set(rows.map((item) => payroll.record.id(item)));
+      return (state.raw.payroll?.materials || []).filter((item) => item.paid && item.toggleable && visible.has(item.id)).reduce((map, item) => {
+        const current = map.get(item.date) || { count: 0, amount: 0, buckets: new Map() };
+        const buckets = new Map(current.buckets);
+        buckets.set(item.bucket, (buckets.get(item.bucket) || 0) + 1);
+        map.set(item.date, {
+          count: current.count + 1,
+          amount: current.amount + Number(item.amount || 0),
+          buckets,
+        });
+        return map;
+      }, new Map());
+    },
     signalGroups(rows = []) {
       if (state.raw.selected !== group.aggregate.id) return [rows];
       return group.proofreader.list(state.raw.data)
@@ -2505,6 +2556,9 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
           if (!date) return;
           const signals = map.get(date) || new Set();
           raw.signals(item).forEach((value) => signals.add(value));
+          const payment = localPayroll.material(payroll.record.id(item));
+          if (payment?.paid && payment.bucket === "xtra_sp") signals.add("paid_special");
+          if (payment?.paid && payment.bucket === "xtra_eg") signals.add("paid_evergreen");
           map.set(date, signals);
         });
         group.analytics.duties(current).forEach((item) => {
@@ -2515,7 +2569,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         return map;
       }, new Map());
       return new Map([...values.entries()].map(([date, signals]) => {
-        const common = ["duty", "second_text"].filter((value) => signals.has(value));
+        const common = ["duty", "second_text", "paid_special", "paid_evergreen"].filter((value) => signals.has(value));
         const replacement = signals.has("vacation_replacement") ? ["vacation_replacement"] : ["day_replacement"].filter((value) => signals.has(value));
         return [date, [...common, ...replacement]];
       }));
@@ -2540,6 +2594,7 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
       const visibleRows = raw.filtered(rows, "date");
       const days = group.analytics.days(visibleRows, state.raw.data?.period);
       const daySignals = rawAnalytics.daySignals(visibleRows);
+      const dayExtras = rawAnalytics.extras(visibleRows);
       const maximum = Math.max(1, ...days.map((item) => item[metric]));
       const points = days.map((item, index) => {
         const x = days.length ? (index + .5) / days.length * 1000 : 0;
@@ -2552,10 +2607,13 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
         const alternative = item[metric === "count" ? "words" : "count"];
         const position = value / maximum * 100;
         const signals = daySignals.get(item.date) || [];
+        const extras = dayExtras.get(item.date) || null;
         const signalNames = signals.map((signal) => raw.name("signal", signal));
-        const title = [`${formatWeekday(item.date)} · ${formatChartDate(item.date)} · ${money(value)} (${money(alternative)})`, signalNames.join(" · ")].filter(Boolean).join("\n");
+        const extraNames = extras ? [...extras.buckets].map(([bucket, count]) => `${label("bucket", bucket)} ×${count}`).join(" · ") : "";
+        const extraTitle = extras ? `Сверх базы · ${extraNames} · ${money(extras.amount)}` : "";
+        const title = [`${formatWeekday(item.date)} · ${formatChartDate(item.date)} · ${money(value)} (${money(alternative)})`, signalNames.join(" · "), extraTitle].filter(Boolean).join("\n");
         const signalHtml = signals.length ? `<span class="raw-day-signals" style="--point-y:${position}%">${signals.map((signal) => emojiImage("signal", signal, raw.name("signal", signal))).join("")}</span>` : "";
-        return `<button type="button" class="raw-day-point" data-raw-filter="date" data-raw-filter-value="${escapeHtml(item.date)}" data-active="${state.raw.filters.date === item.date}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="raw-day-dot" data-zero="${value === 0}" style="--point-y:${position}%"></span>${signalHtml}</button>`;
+        return `<button type="button" class="raw-day-point" data-raw-filter="date" data-raw-filter-value="${escapeHtml(item.date)}" data-active="${state.raw.filters.date === item.date}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="raw-day-dot" data-zero="${value === 0}" data-extra="${Boolean(extras)}" style="--point-y:${position}%"></span>${signalHtml}</button>`;
       }).join("");
       const labelsHtml = days.map((item, index) => {
         const day = Number(item.date.slice(-2));

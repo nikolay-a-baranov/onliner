@@ -13,6 +13,7 @@ const smoke = {
   row(id, time, options = {}) {
     return {
       signals: options.signals || [],
+      observed: options.observed || [],
       record: {
         post_id: id,
         published_at: `${options.date || "2026-09-15"}T${time}:00`,
@@ -52,6 +53,9 @@ const smoke = {
     assert.equal(result.materials.find((item) => item.id === "main").covered, true);
     assert.equal(result.materials.find((item) => item.id === "main").coverage.amount, 1900);
     assert.equal(result.materials.find((item) => item.id === "main").toggleable, false);
+    assert.equal(result.materials.find((item) => item.id === "main").foreignSection, false);
+    assert.equal(result.materials.find((item) => item.id === "main").layout, "longread");
+    assert.equal(result.materials.find((item) => item.id === "main").date, "2026-09-15");
     assert.equal(result.materials.find((item) => item.id === "extra").paid, true);
     assert.equal(result.materials.find((item) => item.id === "extra").toggleable, true);
     assert.equal(result.materials.find((item) => item.id === "special").paid, true);
@@ -126,15 +130,21 @@ const smoke = {
     const rejectedRows = [
       smoke.row("rejected-main", "08:00", { date: "2026-09-17", sticky: "right" }),
       smoke.row("rejected-unstuck", "07:00", { date: "2026-09-17" }),
-      smoke.row("missing-main", "08:00", { date: "2026-09-18", sticky: "left" }),
-      smoke.row("missing-main-extra", "07:00", { date: "2026-09-18", sticky: "left" }),
+      smoke.row("missing-main", "08:00", { date: "2026-09-18" }),
+      smoke.row("missing-main-extra", "07:00", { date: "2026-09-18", sticky: "left", special: true }),
       smoke.row("foreign-main", "08:00", { date: "2026-09-19", section: "auto", sticky: "right" }),
       smoke.row("foreign-extra", "07:00", { date: "2026-09-19", section: "auto", sticky: "left" }),
     ];
     const rejected = payroll.calculate({ rows: rejectedRows, period: "202609", proofreaderId: "nb", profile: smoke.profile() });
-    assert.equal(rejected.materials.find((item) => item.id === "rejected-unstuck").paid, false);
-    assert.equal(rejected.materials.find((item) => item.id === "missing-main-extra").paid, false);
+    assert.equal(rejected.materials.find((item) => item.id === "rejected-unstuck").paid, true);
+    assert.equal(rejected.materials.find((item) => item.id === "rejected-unstuck").secondText, true);
+    assert.equal(rejected.materials.find((item) => item.id === "missing-main").coverage.key, "base");
+    assert.equal(rejected.materials.find((item) => item.id === "missing-main-extra").paid, true);
+    assert.equal(rejected.materials.find((item) => item.id === "missing-main-extra").bucket, "xtra_sp");
+    assert.equal(rejected.materials.find((item) => item.id === "missing-main-extra").secondText, true);
     assert.equal(rejected.materials.find((item) => item.id === "foreign-extra").paid, false);
+    assert.equal(rejected.materials.find((item) => item.id === "foreign-main").foreignSection, true);
+    assert.equal(rejected.materials.find((item) => item.id === "foreign-extra").foreignSection, true);
     const noBaseProfile = { ...smoke.profile(), blocks: [] };
     const withoutBase = payroll.calculate({ rows: specialRows, period: "202609", proofreaderId: "nb", profile: noBaseProfile });
     assert.equal(withoutBase.materials.find((item) => item.id === "special-extra").paid, false);
@@ -150,8 +160,8 @@ const smoke = {
       smoke.row("sat-realt-special", "07:00", { date: "2026-09-12", section: "realt", sticky: "left", special: true }),
       smoke.row("sun-sport", "08:00", { date: "2026-09-13", section: "sport" }),
       ...Array.from({ length: 4 }, (_, index) => smoke.row(`sun-${index}`, `1${index}:00`, { date: "2026-09-13", section: index % 2 ? "money" : "people", layout: "news" })),
-      ...Array.from({ length: 6 }, (_, index) => smoke.row(`morning-only-sat-${index}`, index % 2 ? "07:00" : "08:00", { date: "2026-09-19", section: ["people", "money", "sport"][index % 3] })),
-      ...Array.from({ length: 6 }, (_, index) => smoke.row(`morning-only-sun-${index}`, index % 2 ? "07:00" : "08:00", { date: "2026-09-20", section: ["people", "money", "sport"][index % 3] })),
+      ...Array.from({ length: 6 }, (_, index) => smoke.row(`morning-only-sat-${index}`, index % 2 ? "07:00" : "08:00", { date: "2026-09-19", section: ["people", "money", "sport"][index % 3], layout: "news" })),
+      ...Array.from({ length: 6 }, (_, index) => smoke.row(`morning-only-sun-${index}`, index % 2 ? "07:00" : "08:00", { date: "2026-09-20", section: ["people", "money", "sport"][index % 3], layout: "news" })),
     ];
     const automatic = payroll.calculate({ rows: automaticRows, period: "202609", proofreaderId: "nb", profile: smoke.profile() });
     assert.deepEqual([...automatic.blocks.map((item) => item.key)], ["base", "sport", "duty", "duty_smm"]);
@@ -185,7 +195,9 @@ const smoke = {
       smoke.row("day-replacement", "14:00", { date: "2026-09-21", section: "auto", layout: "news", signals: ["day_replacement"] }),
       smoke.row("evening-news", "18:00", { date: "2026-09-22", section: "auto", layout: "news" }),
       smoke.row("evening-longread", "19:00", { date: "2026-09-22", section: "people" }),
+      smoke.row("overnight-tech", "08:00", { date: "2026-09-23", section: "tech" }),
       smoke.row("isolated-evening-longread", "19:00", { date: "2026-09-23", section: "people" }),
+      smoke.row("overnight-without-news", "08:00", { date: "2026-09-25", section: "tech", observed: [{ date: "2026-09-24", time: "19:15" }] }),
     ];
     const replacements = payroll.calculate({ rows: replacementRows, period: "202609", proofreaderId: "nb", profile: smoke.profile() });
     const replacementLine = replacements.lines.find((item) => item.key === "vacation_replacement");
@@ -196,6 +208,14 @@ const smoke = {
     assert.equal(replacements.materials.find((item) => item.id === "morning-replacement").coverage.key, "vacation_replacement");
     assert.equal(replacements.materials.find((item) => item.id === "evening-news").coverage.key, "vacation_replacement");
     assert.equal(replacements.materials.find((item) => item.id === "evening-longread").coverage.key, "vacation_replacement");
+    assert.equal(replacements.blocks.find((item) => item.key === "overnight_load").amount, 0);
+    assert.equal(replacements.materials.find((item) => item.id === "overnight-tech").coverage.key, "overnight_load");
+    assert.equal(replacements.materials.find((item) => item.id === "overnight-tech").toggleable, false);
+    assert.equal(replacements.materials.find((item) => item.id === "overnight-tech").overnightLoad, true);
+    assert.equal(replacements.materials.find((item) => item.id === "evening-news").overnightLoad, true);
+    assert.equal(replacements.materials.find((item) => item.id === "overnight-without-news").coverage.key, "overnight_load");
+    assert.equal(replacements.materials.find((item) => item.id === "overnight-without-news").toggleable, false);
+    assert.deepEqual([...replacements.signals.overnightLoadIds], ["overnight-tech", "overnight-without-news", "evening-news"]);
     assert.equal(replacements.materials.find((item) => item.id === "isolated-evening-longread").covered, false);
     const sportExtras = [
       smoke.row("sport-main-1", "08:00", { date: "2026-09-01", section: "sport", sticky: "right" }),

@@ -53,6 +53,17 @@ const record = {
     const published = String(left.record?.published_at || "").localeCompare(String(right.record?.published_at || ""));
     return published || record.id(left).localeCompare(record.id(right), undefined, { numeric: true });
   },
+  previousDate(item = {}) {
+    const date = record.date(item);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
+    const current = new Date(`${date}T00:00:00Z`);
+    current.setUTCDate(current.getUTCDate() - 1);
+    return current.toISOString().slice(0, 10);
+  },
+  eveningRevision(item = {}, date = "") {
+    const revisions = Array.isArray(item.observed) ? item.observed : [];
+    return revisions.some((revision) => String(revision?.date || "") === date && /^(1[89]|2[0-3]):\d{2}$/.test(String(revision?.time || "")));
+  },
 };
 
 const profile = {
@@ -124,6 +135,7 @@ const category = {
       xtra_lr: "Дополнительный текст",
       duty_lr: "Дополнительный текст на дежурстве",
       duty_sunday: "Воскресный текст Спорт/Течь",
+      overnight_load: "Вечер + утро",
     }[key] || key;
   },
   components(key = "", materials = []) {
@@ -136,14 +148,25 @@ const category = {
       const sections = [...new Set(materials.map((item) => item.section).filter(Boolean))];
       return [{ type: "signal", value: "duty" }, ...sections.map((value) => ({ type: "section", value }))];
     }
+    if (key === "overnight_load") return [{ type: "signal", value: "overnight_load" }];
     return positions;
   },
 };
 
 const heuristic = {
-  replacement(rows = []) {
+  overnight(rows = []) {
+    const eveningDates = new Set(rows.filter((item) => record.layout(item) === "news" && Number(record.time(item).slice(0, 2)) >= 18).map(record.date));
+    const items = rows.filter((item) => record.section(item) === "tech"
+      && record.layout(item) === "longread"
+      && ["07:00", "08:00"].includes(record.time(item))
+      && (eveningDates.has(record.previousDate(item)) || record.eveningRevision(item, record.previousDate(item))));
+    const matchedDates = new Set(items.map(record.previousDate));
+    const news = rows.filter((item) => record.layout(item) === "news" && Number(record.time(item).slice(0, 2)) >= 18 && matchedDates.has(record.date(item)));
+    return { ids: new Set(items.map((item) => record.id(item))), evidenceIds: new Set([...items, ...news].map((item) => record.id(item))), items, news, count: items.length };
+  },
+  replacement(rows = [], overnightIds = new Set()) {
     const weekday = (item) => [1, 2, 3, 4, 5].includes(record.weekday(item));
-    const morning = rows.filter((item) => weekday(item) && record.section(item) === "tech" && record.layout(item) === "longread" && ["07:00", "08:00"].includes(record.time(item)));
+    const morning = rows.filter((item) => weekday(item) && record.section(item) === "tech" && record.layout(item) === "longread" && ["07:00", "08:00"].includes(record.time(item)) && !overnightIds.has(record.id(item)));
     const day = rows.filter((item) => Array.isArray(item.signals) && item.signals.includes("day_replacement"));
     const eveningDates = new Set(rows.filter((item) => weekday(item) && record.layout(item) === "news" && Number(record.time(item).slice(0, 2)) >= 18).map(record.date));
     const evening = rows.filter((item) => eveningDates.has(record.date(item)) && ["news", "longread", "photoreport"].includes(record.layout(item)) && Number(record.time(item).slice(0, 2)) >= 18);
@@ -182,10 +205,19 @@ const heuristic = {
     }, new Map());
   },
   baseMain(rows = []) {
-    return rows.filter((item) => record.time(item) === "08:00" && record.sticky(item) === "right").sort(record.compare)[0] || null;
+    return [...rows].sort((left, right) => {
+      const priority = (item) => {
+        if (record.time(item) === "08:00" && record.sticky(item) === "right") return 0;
+        if (record.time(item) === "08:00") return 1;
+        if (record.time(item) === "07:00") return 2;
+        if (["left", "right"].includes(record.sticky(item))) return 3;
+        return 4;
+      };
+      return priority(left) - priority(right) || record.compare(left, right);
+    })[0] || null;
   },
   baseExtras(rows = [], main = null) {
-    return rows.filter((item) => item !== main && ["left", "right"].includes(record.sticky(item))).sort((left, right) => {
+    return rows.filter((item) => item !== main).sort((left, right) => {
       const priority = Number(record.time(left) !== "07:00") - Number(record.time(right) !== "07:00");
       return priority || record.compare(left, right);
     });
@@ -282,13 +314,15 @@ const coverage = {
     if (key === "base") return blocks.find((item) => item.components.some((component) => component.type === "section" && component.value === "people") && item.components.some((component) => component.type === "section" && component.value === "money")) || null;
     return blocks.find((item) => item.key === key || item.key.startsWith(`${key}_`)) || null;
   },
-  get(item = {}, detected = null, blocks = [], sport = {}, duties = {}, replacements = {}) {
+  get(item = {}, detected = null, blocks = [], sport = {}, duties = {}, replacements = {}, overnight = {}) {
     if (detected) return null;
     const base = coverage.block(blocks, "base");
     const sportBlock = coverage.block(blocks, "sport");
     const duty = coverage.block(blocks, "duty");
     const replacement = coverage.block(blocks, "vacation_replacement");
+    const overnightBlock = coverage.block(blocks, "overnight_load");
     const dutyDate = duties.dates?.has(record.date(item));
+    if (overnightBlock && overnight.ids?.has(record.id(item))) return { key: "overnight_load", label: overnightBlock.label, amount: 0 };
     if (replacement && replacements.ids?.has(record.id(item))) return { key: "vacation_replacement", label: replacement.label, amount: replacement.rate };
     if (dutyDate && record.weekday(item) === 0 && duty) return { key: "duty", label: duty.label, amount: duty.rate };
     if (sport.confirmed && sportBlock && record.section(item) === "sport" && record.morning(item)) return { key: "sport", label: sportBlock.label, amount: sportBlock.amount };
@@ -300,7 +334,7 @@ const coverage = {
 
 const calculate = {
   order(lines = []) {
-    const keys = ["base", "people_money", "sport", "duty", "duty_smm", "duty_sunday", "duty_lr", "xtra_lr", "xtra_sp", "xtra_eg", "xtra_oc", "vacation_replacement"];
+    const keys = ["base", "people_money", "sport", "duty", "duty_smm", "duty_sunday", "duty_lr", "xtra_lr", "xtra_sp", "xtra_eg", "xtra_oc", "vacation_replacement", "overnight_load"];
     return [...lines].sort((left, right) => {
       const leftIndex = keys.includes(left.key) ? keys.indexOf(left.key) : keys.length - 2;
       const rightIndex = keys.includes(right.key) ? keys.indexOf(right.key) : keys.length - 2;
@@ -333,7 +367,8 @@ const calculate = {
     const rules = profile.rules(current);
     const sport = heuristic.sport(rows, rules.sport);
     const duties = heuristic.duties(rows, rules.duty);
-    const replacements = heuristic.replacement(rows);
+    const overnight = heuristic.overnight(rows);
+    const replacements = heuristic.replacement(rows, overnight.ids);
     const smmAllowed = profile.allowsPeriod(period, rules.smm.paidThrough);
     const blocks = profile.blocks(current, period).filter((item) => item.key !== "duty_smm" || smmAllowed);
     const regularSections = [
@@ -355,12 +390,13 @@ const calculate = {
       const rate = rules.replacement.rate;
       blocks.push({ key: "vacation_replacement", label: "Замена", count: replacements.count, rate, amount: rate * replacements.count, components: replacements.components, detected: true });
     }
+    if (overnight.count) blocks.push({ key: "overnight_load", label: "Вечер + утро", count: overnight.count, rate: 0, amount: 0, components: [{ type: "signal", value: "overnight_load" }], detected: true });
     const materials = rows.map((item, index) => {
       const id = record.id(item, index);
-      const detected = inferred.get(id) || null;
+      const detected = overnight.ids.has(id) ? null : inferred.get(id) || null;
       const bucket = detected?.bucket || category.get(item);
       const eligible = record.article(item);
-      const covered = coverage.get(item, detected, blocks, sport, duties, replacements);
+      const covered = coverage.get(item, detected, blocks, sport, duties, replacements, overnight);
       const toggleable = eligible && !covered;
       const paid = toggleable && override.paid(id, Boolean(detected), normalized);
       const rate = category.rate(current, bucket);
@@ -368,7 +404,11 @@ const calculate = {
         id,
         bucket,
         label: category.label(bucket),
+        date: record.date(item),
         section: record.section(item),
+        layout: record.layout(item),
+        foreignSection: record.layout(item) === "longread" && !regularSections.includes(record.section(item)),
+        overnightLoad: overnight.evidenceIds.has(id),
         eligible,
         toggleable,
         covered: Boolean(covered),
@@ -399,6 +439,7 @@ const calculate = {
         dutyDates: [...duties.dates].sort(),
         sport: sport.confirmed,
         replacementCount: replacements.count,
+        overnightLoadIds: [...overnight.evidenceIds],
       },
       totals: { blocks: blockAmount, materials: materialAmount, amount: blockAmount + materialAmount },
       overrides: normalized,

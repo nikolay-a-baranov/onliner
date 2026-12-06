@@ -1,6 +1,6 @@
 # Onliner Monthly Proofreading Report Analysis Rules
 
-Version note: v0.68 adds an explicit local payment-view toggle without changing payroll classification. Earlier clarifications remain cumulative. This repository copy also preserves the optional private payroll-table link contract in `links.sheet`.
+Version note: v0.76 fixes covered-text priority, accepts direct evening revision evidence for the next-morning Tech workload junction, and keeps every inferred row-level addition manually excludable. Earlier clarifications remain cumulative. This repository copy also preserves the optional private payroll-table link contract in `links.sheet`.
 
 ## Purpose
 
@@ -194,6 +194,16 @@ Morning rows are usually around `08:00`, but the report should be inspected for 
 
 Base rows can still carry informational flags, such as special project markers, but those flags do not automatically create extra payment.
 
+For each `date + section`, only one longread can be covered by the base block. Choose the primary text in this order:
+
+1. `08:00` with `sticky: right`;
+2. any other `08:00` longread;
+3. `07:00` with any sticky value;
+4. any other sticky longread;
+5. the earliest remaining longread as a deterministic fallback.
+
+Classify every other longread in that daily section group by its own editorial type (`special`, `evergreen`, `catalog`, or regular extra) and keep it manually includable/excludable. Missing or unexpected sticky metadata must never cause two texts from the same daily section group to be covered by the base block. Apply the same primary-text rule to a confirmed Sport block.
+
 ## Sport Block
 
 The sport block is a separate block, usually week-on/week-off.
@@ -368,6 +378,15 @@ For Nikolai Baranov, `vacation_replacement` / `🛟` is a confirmed paid shift r
 - on the daily graph, collapse morning and evening vacation-replacement context to one `🛟` marker per date; do not repeat `🌁` or `🌆` beside it;
 - in a table row, order replacement markers as `🛟`, then `🌁` / `🏙️` / `🌆` as applicable;
 - when several proofreaders participated in the report window, show their dashboard names in chronological first-appearance order separated by `/` and keep every name individually filterable.
+
+For Nikolai Baranov, `overnight_load` / `🌗` records a non-paid workload junction:
+
+- detect a `tech` `longread` at `07:00` or `08:00` when either the preceding calendar date contains an evening `news` row at `18:00` or later, or the selected proofreader has a non-autosave revision in that longread on the preceding date at `18:00` or later;
+- attach the marker to the evening `news` evidence and the following morning `tech` longread;
+- when direct revision evidence establishes the junction without any evening news, attach it only to the morning longread and do not invent an evening-replacement payment;
+- show it in the payroll review as an immutable `0`-rate line, not as part of the `1900` base and not as a manually payable extra;
+- keep the preceding evening replacement shift classified independently when its own rules apply;
+- group multiple matches as `0×count=0` and preserve their row IDs as evidence.
 
 The assistant should surface signals instead of hiding uncertainty.
 
@@ -788,8 +807,9 @@ Morning role values:
 
 Choosing `primary_assumed`:
 
-- Prefer the ordinary regular morning row as the primary text when the same group also contains `special`, `evergreen`, or `catalog` rows.
-- Prefer `08:00` over `07:00` when both are ordinary and no stronger status explains the split.
+- Prefer an `08:00` right-sticky longread.
+- Otherwise prefer any `08:00` longread, then a `07:00` longread, then any other sticky longread, then the earliest remaining longread.
+- Apply editorial status only after choosing the primary row; `special`, `evergreen`, and `catalog` describe the extra row's payment type rather than changing the schedule priority.
 - If both rows are ordinary and similarly plausible, mark one `primary_assumed` and the others `extra_assumed`; do not hide the uncertainty. Add a note explaining that the split is inferred.
 - Never count a single special, evergreen, or catalog row as extra when it is the only morning longread in that section/day.
 
@@ -838,6 +858,7 @@ Payment buckets:
 | `xtra_oc` | Side morning longread with Onliner Catalog status | per side row |
 | `xtra_lr` | Side morning regular longread without `sp`, `eg`, or `oc` status | per side row, reviewable |
 | `sub_day` | One-off day/lunch/small substitution | per grouped date/section item, usually candidate |
+| `overnight_load` | Evening news or direct evening revision followed by next-day morning Tech longread | evidence item, immutable zero rate |
 
 Row roles:
 
@@ -1082,6 +1103,7 @@ Add the extra longread bucket:
 | `xtra_eg` | extra evergreen longreads / `Зелень` | 18 per side row |
 | `xtra_oc` | extra Onliner Catalog longreads / `Каталог` | 18 per side row |
 | `sub_long` | replacement longreads / `Замена` | 17 per item/day |
+| `overnight_load` | preceding-evening-to-morning-Tech workload junction | 0 per item, immutable |
 
 Do not use the old `7` rate for `xtra_lr` / `xtra_longread`. The old `7` row belongs to a different tariff line and must not be used for regular extra longreads.
 
@@ -1177,7 +1199,7 @@ For base people/money rows, the base block covers only the main morning text for
 
 A side row must not keep the `base` bucket. Do not emit `buckets: ["base", "xtra_lr"]` or similar combinations for the same row. The block-level base payment remains confirmed, but row-level evidence must separate covered base rows from extra rows so the viewer does not imply that the second text is also part of the base.
 
-If the split between main and side is inferred, prefer the ordinary 08:00 regular text as `main`; mark the additional 07:00 or status-marked row as `side`; keep the reason short and Russian.
+If the split between main and side is inferred, prefer the 08:00 text as `main` even when its sticky metadata is absent; mark the additional 07:00 or status-marked row as `side`; keep the reason short and Russian.
 
 
 ## Ledger v0.45 Sunday duty longread rules
@@ -1382,9 +1404,9 @@ Do not assign `main`, `side`, or `single` to a `photoreport` just because it app
 
 When the same `date + section` has multiple morning `longread` rows and both are ordinary rows:
 
-1. prefer the row with `sticky = right` as the main / covered text;
-2. treat `sticky = left` as the additional morning text;
-3. if there is no clear sticky split, prefer `08:00` over `07:00`;
+1. prefer an `08:00` row with `sticky = right` as the main / covered text;
+2. otherwise prefer any `08:00` row over a `07:00` row;
+3. when rows share the same time, prefer `sticky = right` and treat `sticky = left` as additional;
 4. if the tie still remains, keep the split explicit in notes.
 
 This rule also applies on confirmed duty days. Confirmed duty does not suppress a real second morning `longread` in the same section. In that case the extra row still becomes confirmed `xtra_lr`.
@@ -1610,14 +1632,14 @@ For June 2026 this principle identifies three `opt_duty_longread` rows: the Satu
 
 Use the automatic second-/third-text rule only when the monthly profile contains the regular `people` / `money` base block. Evaluate each `date + section` group independently and only in those two base sections.
 
-The covered main text must be a `longread` published exactly at `08:00` with `sticky = right`. Do not infer an extra from a group without that exact main row.
+The covered main text is the highest-priority `longread`: right-sticky `08:00`, any other `08:00`, `07:00`, then another sticky row. Missing sticky metadata on an `08:00` row must not let a `07:00` special project replace it as the covered text.
 
 After removing the main row, rank eligible additional `longread` rows as follows:
 
-1. a row published exactly at `07:00` and sticky on either side;
-2. any other sticky row, regardless of publication time.
+1. a row published exactly at `07:00`;
+2. all remaining rows in deterministic publication order.
 
-The first eligible row is the second text, the next is the third text. A row without `sticky = left` or `sticky = right` is not an automatic additional text under this rule.
+The first eligible row is the second text, the next is the third text. Missing sticky metadata does not remove a remaining row from review or automatic additional-text classification.
 
 Classify each inferred extra by its own editorial status and corresponding profile rate:
 
@@ -1629,7 +1651,7 @@ Do not apply this base-overlap heuristic to non-base sections or confirmed duty 
 
 ## v0.56 Clarification: Sport extras and SMM cutoff
 
-When the Sport block is confirmed for the month, apply the same exact main/second/third-text ordering used for the regular base sections to `sport`: the main row is the right-sticky `08:00` longread, then `07:00` sticky rows, then other sticky rows. Keep the Sport block itself block-based; only the additional rows receive row-level extra attribution.
+When the Sport block is confirmed for the month, apply the same main/second/third-text ordering used for the regular base sections to `sport`: right-sticky `08:00`, any other `08:00`, `07:00`, then the deterministic fallback. Keep the Sport block itself block-based; only the additional rows receive row-level extra attribution.
 
 For Nikolai Baranov, SMM duty is paid only through September 2026. From October 2026 onward, do not create `duty_smm` payment events, report lines, totals, or dashboard payment clusters. Duty and its other separately configured additions remain unchanged.
 
@@ -1691,3 +1713,41 @@ The dashboard anomaly for multiple longreads in one `date + section` group count
 ## v0.68 Clarification: Local payment view
 
 The private raw Ledger keeps editorial status and payment classification as separate layers. A local-only payment-view toggle may reveal or hide the table payment column without changing filters, calculated totals, row inclusion, or manual overrides. When the user filters editorial statuses such as `Спецпроект`, `Зелень`, or `Каталог`, the revealed payment column must still distinguish paid row-level extras from rows covered by a fixed block and from non-payable rows. The payment control and private payroll profile remain unavailable in the public runtime.
+
+## v0.70 Clarification: Foreign-section evidence and paid-extra view
+
+For a proofreader with a private payroll profile, mark a `longread` as `foreignSection` when its section is outside the regular sections established for that report. Regular sections are the configured base sections plus Sport only when the Sport block is confirmed. This is informational evidence and must not itself create, remove, or reclassify payment.
+
+The private Ledger may expose one derived `paid_extras` filter over canonical material results. It includes only currently paid, toggleable `longread` materials and therefore excludes fixed base, Sport, duty, replacement, and other immutable coverage. The aggregate count and amount are a navigation view only: never add them to payroll lines, blocks, or totals a second time.
+
+Graph markers for paid special projects and evergreen materials must come from the same current material results (`paid` plus `xtra_sp` / `xtra_eg`). Manual inclusion or exclusion therefore changes the graph marker together with the payroll result; raw editorial status alone is not sufficient.
+
+## v0.71 Clarification: Overnight pair evidence
+
+`overnight_load` is one relationship between an established preceding evening and the following morning Tech `longread`. Evening evidence can be an evening `news` row or the selected proofreader's own non-autosave revision in the morning longread on the preceding date at `18:00` or later. Show the `🌗` signal on all available evidence rows. Keep payment coverage asymmetric: only the following morning longread belongs to the immutable zero-rate `overnight_load` block, while preceding evening news preserves its independently calculated evening-replacement coverage and amount. Direct revision evidence without news does not create an evening replacement. Do not double-count either side.
+
+## v0.72 Clarification: Morning news signal
+
+For Nikolai Baranov, weekday `news` published at `07:00` or `08:00` receives the informational `morning_replacement` / `🌁` signal, matching the existing `day_replacement` / `🏙️` and `evening_replacement` / `🌆` time-of-day presentation for news. This marker alone does not create `vacation_replacement` payment: paid morning replacement remains governed by the explicit Tech-longread rule or a manual override.
+
+## v0.73 Clarification: Paid-extra graph ring
+
+The private raw Ledger may add a subtle outer ring to a daily graph point when at least one currently paid, toggleable material is visible on that date. Fixed block coverage such as base, Sport, duty, and replacement does not create the ring by itself.
+
+Build the ring's bucket breakdown and amount only from canonical material results, and update it after manual inclusion or exclusion. The ring is a review affordance and must not change totals. Keep the existing point click as the date filter; put the bucket breakdown and total in the tooltip.
+
+## v0.74 Clarification: Excluded payment review
+
+The private raw Ledger may expose one `excluded_extras` review filter containing every current material where `toggleable` is true and `paid` is false. Derive this filter from canonical material state, not from glyph color or saved override arrays, so automatic and manual exclusions use the same path. The filter changes only table visibility and must not alter payment state or totals.
+
+Render the filter with the same excluded-payment glyph used in table rows. Keep the daily paid-extra ring in the chart's primary line color; payment state is already conveyed by its presence and does not require a separate green accent.
+
+## v0.75 Clarification: Covered-text schedule priority
+
+For base and confirmed Sport groups, the publication slot outranks a missing sticky marker. Select the covered text in this order: right-sticky `08:00`, any other `08:00`, `07:00`, another sticky row, deterministic fallback. In particular, a `07:00` special project is additional when the same section and date also has an `08:00` longread, even if the `08:00` row has no sticky metadata.
+
+## v0.76 Clarification: Direct overnight evidence and manual exclusions
+
+When no evening news was published, a non-autosave revision by the selected proofreader in a next-morning `07:00` or `08:00` Tech longread on the preceding calendar date at `18:00` or later is sufficient evidence for `overnight_load`. This remains an immutable zero-rate workload marker and does not create a paid evening-replacement shift.
+
+Every inferred row-level addition remains toggleable, including second or third texts, special projects, evergreen, catalog, and duty-context extras. If a second text compensates for work another proofreader performed, the dataset does not establish that exchange reliably enough for automatic exclusion; leave the row included by the ordinary heuristic and let the reviewer exclude it manually. Fixed monthly or shift blocks (`base`, Sport, duty, replacement, and zero-rate overnight linkage) remain immutable because removing one evidence row must not rewrite a block payment.

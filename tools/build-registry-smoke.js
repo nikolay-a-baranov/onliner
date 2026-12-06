@@ -171,7 +171,17 @@ const smoke = {
     assert.match(ledger, /\.\.\/local-data\/payroll\/nb\.json/);
     assert.match(ledger, /!localPayroll\.allowed\(\).*proofreaderId !== "nb"/);
     assert.match(ledger, /onliner-ledger-payroll-overrides/);
-    assert.match(ledger, /current\.lines\.map\(localPayroll\.line\)/);
+    assert.match(ledger, /\[localPayroll\.excludedExtras\(\), localPayroll\.paidExtras\(\), \.\.\.current\.lines\]\.filter\(Boolean\)\.map\(localPayroll\.line\)/);
+    assert.match(ledger, /key: "paid_extras"/);
+    assert.match(ledger, /key: "excluded_extras"/);
+    assert.match(ledger, /item\.toggleable && !item\.paid/);
+    assert.match(ledger, /class="raw-payroll-excluded"/);
+    assert.match(ledger, /payment\?\.foreignSection\) values\.add\("foreign_longread"\)/);
+    assert.match(ledger, /payment\?\.paid && payment\.bucket === "xtra_sp"/);
+    assert.match(ledger, /payment\?\.paid && payment\.bucket === "xtra_eg"/);
+    assert.match(ledger, /const dayExtras = rawAnalytics\.extras\(visibleRows\)/);
+    assert.match(ledger, /data-extra="\$\{Boolean\(extras\)\}"/);
+    assert.match(ledger, /Сверх базы · \$\{extraNames\} · \$\{money\(extras\.amount\)\}/);
     assert.match(ledger, /components\.join\(`<span class="raw-payroll-separator">·<\/span>`\)/);
     assert.match(ledger, /<span class="raw-payroll-equation">=<\/span>/);
     assert.match(ledger, /if \(payment\?\.secondText\) values\.add\("second_text"\)/);
@@ -269,6 +279,7 @@ const smoke = {
     assert.doesNotMatch(ledger, /<span>\$\{day\}<\/span>.*layoutIcon.*×\$\{item\.count\}/);
     assert.match(ledger, /class="raw-day-line"/);
     assert.match(ledger, /class="raw-day-dot"/);
+    assert.match(ledger, /\.raw-day-dot\[data-extra="true"\]::after \{[^}]*border: 1px solid var\(--surface-analytics-chart-primary\);/);
     assert.match(ledger, /class="raw-chart-metric-current">\$\{escapeHtml\(rawAnalytics\.metrics\[state\.raw\.metric\]\)\}/);
     assert.match(ledger, /class="raw-chart-metric-alternative">\$\{escapeHtml\(rawAnalytics\.metrics\[value\]\)\}/);
     assert.match(ledger, /--surface-analytics-chart-canvas: #232529;/);
@@ -385,7 +396,7 @@ const smoke = {
     assert.doesNotMatch(ledger, /late_handoff: "alarm-clock"/);
     assert.match(ledger, /const sections = raw\.filterEntries\(rows, "section"\)\.map\(\(entry\) => \(\{ \.\.\.entry, compact: true \}\)\)/);
     assert.match(ledger, /const types = raw\.filterEntries\(rows, "signal", \["special", "catalog", "evergreen"\]\)/);
-    assert.match(ledger, /const signals = raw\.signalEntries\(rows, \["late_handoff", "shared_review", "madtest", "second_text", "third_text", "morning_replacement", "day_replacement", "evening_replacement"\]\)/);
+    assert.match(ledger, /const signals = raw\.signalEntries\(rows, \["late_handoff", "shared_review", "madtest", "second_text", "third_text", "foreign_longread", "morning_replacement", "day_replacement", "evening_replacement"\]\)/);
     assert.match(ledger, /const personal = state\.raw\.selected !== group\.aggregate\.id/);
     assert.match(ledger, /const duties = personal \? raw\.dutyButtons\(rows\) : ""/);
     assert.match(ledger, /const anomalies = personal \? raw\.anomalyButtons\(rows\) : ""/);
@@ -413,6 +424,9 @@ const smoke = {
     assert.match(ledger, /\.raw-top-reset \{ grid-column: 2; \}/);
     assert.match(ledger, /\.raw-picker-proofreader \{ grid-column: 3; justify-self: end; \}/);
     assert.match(ledger, /id="rawPeriodValue" class="raw-period-value"/);
+    assert.match(ledger, /\.raw-period-value \{[^}]*color: var\(--text\);[^}]*text-transform: none;/);
+    assert.match(ledger, /\.raw-picker-period\[data-interactive="false"\] \.raw-period-value \{[^}]*min-height: 48px;[^}]*border: 1px solid var\(--border\);[^}]*background: rgba\(255,255,255,\.08\);/);
+    assert.match(ledger, /\.raw-picker-period\[data-interactive="false"\]::after \{ content: none; \}/);
     assert.match(ledger, /byId\("rawPeriodValue"\)\.textContent = period \? formatPeriod\(period\) : ""/);
     assert.match(ledger, /raw\.period\(entry\.period\)/);
     assert.match(ledger, /const interactive = runtime\.enabled\("periodPicker"\) && localArchive\.datasets\.length > 0/);
