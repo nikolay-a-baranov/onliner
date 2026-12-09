@@ -1,0 +1,9 @@
+{
+  "schema": "repo-git-finalization/v2",
+  "description": "Onliner local task finalization; push destination is not configured.",
+  "enabled": true,
+  "project": "onliner",
+  "branch": "main",
+  "checks": [["git", "diff", "--check"]],
+  "push": {"enabled": false}
+}
