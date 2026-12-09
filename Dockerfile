@@ -5,7 +5,7 @@ RUN npm ci --no-audit --no-fund
 COPY src ./src
 COPY assets ./assets
 COPY tools ./tools
-COPY index.html sandbox.html ./
+COPY index.html sandbox.html manifest.webmanifest ./
 COPY sandbox ./sandbox
 COPY .github/workflows/build.yml .github/workflows/build.yml
 RUN npm run verify

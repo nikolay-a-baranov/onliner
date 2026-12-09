@@ -131,6 +131,7 @@ class ReleaseSmoke(unittest.TestCase):
             "package.json": '{"scripts":{"verify":"true"}}\n',
             "package-lock.json": '{"lockfileVersion":3}\n',
             "index.html": "index\n",
+            "manifest.webmanifest": "{}\n",
             "sandbox.html": "sandbox\n",
             ".github/workflows/build.yml": "name: fixture\n",
             "src/app.js": "export const value = 1;\n",

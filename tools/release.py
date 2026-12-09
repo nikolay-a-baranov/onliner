@@ -44,6 +44,7 @@ BUILD_FILES = (
     "package.json",
     "package-lock.json",
     "index.html",
+    "manifest.webmanifest",
     "sandbox.html",
     ".github/workflows/build.yml",
 )

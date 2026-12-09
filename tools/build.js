@@ -132,6 +132,7 @@ const build = {
   public: {
     entries: [
       { path: "index.html", required: true },
+      { path: "manifest.webmanifest", required: true },
       { path: "sandbox.html", required: true },
       { path: "dist", required: true },
       { path: "ledger", required: true },
