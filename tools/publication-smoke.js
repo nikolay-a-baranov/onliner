@@ -50,8 +50,9 @@ try {
   const workflow = fs.readFileSync(
     path.join(repository, ".github/workflows/build.yml"), "utf8",
   );
-  const dockerfile = fs.readFileSync(path.join(repository, "Dockerfile"), "utf8");
-  const dockerignore = fs.readFileSync(path.join(repository, ".dockerignore"), "utf8");
+  // The Docker build stage copies only its allowlisted inputs, so the repository-level
+  // checks below run where the whole repository is present (host, CI) and are skipped there.
+  const wholeRepository = fs.existsSync(path.join(repository, "Dockerfile"));
   const dev = fs.readFileSync(path.join(repository, "tools/dev.js"), "utf8");
   const release = fs.readFileSync(path.join(repository, "tools/release.py"), "utf8");
   const serve = fs.readFileSync(path.join(repository, "tools/serve.js"), "utf8");
@@ -60,14 +61,18 @@ try {
   )).scripts;
   assert.match(workflow, /path: build\/public/);
   assert.doesNotMatch(workflow, /path: \./);
-  assert.match(dockerfile, /node tools\/build\.js --stage \/web/);
-  assert.match(dockerignore, /^archive\/$/m);
+  if (wholeRepository) {
+    const dockerfile = fs.readFileSync(path.join(repository, "Dockerfile"), "utf8");
+    const dockerignore = fs.readFileSync(path.join(repository, ".dockerignore"), "utf8");
+    assert.match(dockerfile, /node tools\/build\.js --stage \/web/);
+    assert.match(dockerignore, /^archive\/$/m);
+    assert.match(fs.readFileSync(path.join(repository, ".gitignore"), "utf8"), /^\/archive\/$/m);
+  }
   assert.match(release, /"archive\/"/);
   assert.match(serve, /build\.public\.sync\(web\)/);
   assert.match(dev, /build\.public\.sync\(web, \{local: true\}\)/);
   assert.equal(scripts.serve, "node tools/serve.js");
   assert.equal(scripts["serve:https"], "node tools/serve.js --https");
-  assert.match(fs.readFileSync(path.join(repository, ".gitignore"), "utf8"), /^\/archive\/$/m);
   console.log("publication boundary smoke: OK");
 } finally {
   build.root = originalRoot;
