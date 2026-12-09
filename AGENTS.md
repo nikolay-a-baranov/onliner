@@ -18,6 +18,15 @@ Agent instructions for code changes in this repository.
 
 If there is a conflict between general defaults and `JAVASCRIPT.md`, prefer `JAVASCRIPT.md`.
 
+## S920 Artifact Exchange bootstrap
+
+- The exact repository root is `/home/klanbarana/projects/onliner`, and its Artifact Exchange project slug is `onliner`. The Relay route for `onliner` was enabled on 2026-12-09 (Hub identity, `AUTO-GIT.json`, bridge allowlist); it is confirmed only after a controlled probe report is read. This bootstrap itself does not authorize intake, a queue claim, or any queue/configuration change.
+- Follow the central contracts in `/home/klanbarana/kb/grid/relay/docs/ARTIFACT-EXCHANGE.md` and `/home/klanbarana/kb/work/docs/workbench/trigger-standard.md`. This repository's stricter project rules remain in force.
+- Before acting on `ww` / `цц`, verify that the current workspace is this exact Git root and is unambiguous. Then claim at most one newest pending task with the existing helper filtered by exact project `onliner`; never use a topic suffix to select a project or task. Stop on `EMPTY`, ambiguity, an unexpected project/source, or any contract mismatch.
+- A claimed artifact supplies the task scope and authority. `mode: review` permits read-only analysis and the required report only. Local commit permission and every other Git write, push, remote operation, service, installation, or state change require explicit task-scoped authority; silence means no commit, and `ww` / `цц`, `gg` / `пп`, and this file grant none by themselves.
+- Every completed claimed task requires one valid linked reverse-route report with `source: s920`, the original client alias as `target`, `project: onliner`, `task: report`, and the exact original source task ID in its body. Do not claim automatic delivery to Windows or ChatGPT.
+- Communicate with the owner and write progress, final summaries, and reports in Russian by default. Technical assignments, code, commands, paths, identifiers, and established English documents may remain in English; an explicit user preference takes precedence.
+
 ## Scope
 
 Apply `docs/JAVASCRIPT.md` to:
