@@ -42,6 +42,14 @@ npm.cmd run dev
 https://desktop-ih35ogb.local:5173/
 ```
 
+На S920 тот же `npm run dev` запускает изолированный read-only контейнер на
+`127.0.0.1:5174`, опубликованный существующим Tailscale route на `:8444`. По
+умолчанию он использует точный image работающего stable, чтобы Node 24 и
+`node_modules` соответствовали `package-lock.json`. Managed image с другим
+lockfile завершается ошибкой `DEV_IMAGE_DEPENDENCIES_STALE`; сначала нужно
+подготовить и отдельно принять новый release. Уже работающий dev release-команды
+не перезапускают.
+
 На iPad и iPhone открывать тот же адрес.
 
 ## Обычное завершение
@@ -191,15 +199,9 @@ The build creates:
 - with `node tools/build.js --legacy`: `legacy.html`, `dist/legacy/*`, and
   `dist/legacy/loaders/*`
 
-The current Pages workflow uploads the repository root after the build. This is
-operationally simple, but broader than the runtime artifact actually requires.
-
-Do not narrow the Pages artifact by maintaining an independent handwritten
-allowlist in the workflow. The preferred future boundary is a build-owned
-publish directory created by `tools/build.js`; the workflow should only upload
-that directory.
-
-Until that migration is implemented and verified, preserve these public paths:
+The Pages workflow uploads only `build/public/`, staged by `tools/build.js`.
+Docker, legacy serve, and dev consume the same build-owned boundary; the
+workflow has no independent handwritten allowlist. The boundary preserves:
 
 ```text
 /dist/launchpad.js
@@ -211,7 +213,16 @@ Until that migration is implemented and verified, preserve these public paths:
 ```
 
 Also preserve the generated storefront pages and their linked CSS, JS, font, and
-favicon assets.
+favicon assets. Source, docs, local data, and `archive/` are not copied into the
+artifact and therefore cannot be resolved through supported HTTP servers.
+
+## S920 releases
+
+Постоянный двухфазный Docker lifecycle описан в
+[`s920-release.md`](s920-release.md). Короткий безопасный порядок: сначала
+`npm run release:status`, `npm run release:test` и `npm run release:prepare`,
+затем ручная проверка receipt; `release:apply` и `release:rollback` выполняются
+только в отдельно согласованном операционном окне.
 
 ## Runtime diagnostics command
 
@@ -248,11 +259,11 @@ The ignored root `qa/` directory is a temporary inbox for browser captures,
 logs, authenticated HTML, and exploratory artifacts. Automated checks must use
 versioned inputs from `tools/fixtures/qa/` instead.
 
-Periodically move completed local captures to a dated sibling directory such
-as `../onliner-archive/2026-10/qa/`. Preserve repository-relative paths and a
-checksum manifest. Do not include `dist/`, local certificates, secrets, or
-other reproducible build output. Review authenticated captures before copying
-the archive to any shared or cloud storage.
+Periodically move completed local captures under the ignored private boundary,
+for example `archive/workspace/2026-10/qa/`. Preserve repository-relative paths
+and a checksum manifest. Do not include `dist/`, local certificates, secrets,
+or other reproducible build output. Review authenticated captures before
+copying the archive to any shared or cloud storage.
 
 ## Monthly workspace archive
 
@@ -269,8 +280,8 @@ npm.cmd run maintenance:archive
 ```
 
 Apply the archive manually with `npm.cmd run maintenance:archive:apply`. The
-command writes temporary `.partial-<pid>` artifacts under the dated sibling
-`../onliner-archive/YYYY-MM/` directory, verifies every archived file, checks
+command writes temporary `.partial-<pid>` artifacts under
+`archive/workspace/`, verifies every archived file, checks
 that the source layout and contents did not change during the run, and then
 publishes the ZIP, JSON manifest, and SHA-256 file. Only after publication are
 the verified sources removed. A failed pre-publication run cleans its partial
@@ -309,8 +320,11 @@ Remove only the schedule, without touching archives or workspace files:
 Unregister-ScheduledTask -TaskName "Onliner Monthly Workspace Archive" -Confirm
 ```
 
-The retention and verification contract is recorded in
-[`AD-006`](decisions/AD-006-monthly-workspace-archive.md).
+The private storage and verification contract is recorded in
+[`AD-006`](decisions/AD-006-private-archive-boundary.md). Existing workspace
+history, auxiliary references, and historical implementations are separated
+under `archive/workspace/`, `archive/references/`, and `archive/legacy/`; the
+tracked discovery index is [`references.md`](references.md).
 
 ## Runtime hotkeys
 

@@ -27,10 +27,10 @@ npm.cmd run eval:prompts -- --run .eval/editorial-current.json
 
 | Script | Назначение | Side effects |
 | --- | --- | --- |
-| `dev` | Параллельно запускает `watch` и `serve:https`. | Пересобирает generated output. |
+| `dev` | Запускает изолированную dev-сборку и раздаёт build-owned public boundary; локальные Ledger/payroll/nb-2027 подключаются только как явно разрешённые private runtime mounts. | Пересобирает generated output; `archive/` не монтируется и не публикуется. |
 | `watch` | Проверяет Fluent-иконки, делает начальную сборку и следит за source-файлами. | Перезаписывает generated output после изменений. |
-| `serve` | Раздаёт корень репозитория по HTTP на порту `5173` без cache. | Нет записей на диск. |
-| `serve:https` | Раздаёт корень по HTTPS с сертификатами из `.certs/`. | Нет записей на диск; требует локальные сертификаты. |
+| `serve` | Раздаёт временную копию build-owned public artifact по HTTP на порту `5173` без cache. | Пишет только во временный каталог; требует готовые generated output. |
+| `serve:https` | Раздаёт тот же public artifact по HTTPS с сертификатами из `.certs/`. | Пишет только во временный каталог; требует локальные сертификаты. |
 
 `dev` использует адрес `https://desktop-ih35ogb.local:5173/`. Настройка hostname,
 сертификатов и мобильных устройств описана в [`README_DEV.md`](README_DEV.md).
@@ -45,6 +45,7 @@ npm.cmd run eval:prompts -- --run .eval/editorial-current.json
 | `build:analyze` | Печатает статистику обычной registry-сборки. | Не записывает generated output. |
 | `build:registry:analyze` | Явное имя для анализа registry-сборки. | Не записывает generated output. |
 | `build:inline:analyze` | Анализирует compatibility inline-bundler. | Не записывает generated output. |
+| `public:stage` | Копирует только канонический публичный набор в `build/public/`. | Атомарно заменяет локальный staging-каталог; не включает `archive/`, docs, source и private runtime data. |
 
 Основная реализация находится в [`../tools/build.js`](../tools/build.js).
 Активные build entries описаны в [`../tools/tools.json`](../tools/tools.json),
@@ -54,6 +55,22 @@ legacy entries — в [`../tools/legacy/tools.json`](../tools/legacy/tools.json)
 
 Не редактировать вручную `dist/`, `index.html`, `ledger/index.html` и
 `legacy.html`: это generated output.
+
+## S920 release lifecycle
+
+| Script | Назначение | Side effects |
+| --- | --- | --- |
+| `release:prepare` | Создать bounded snapshot текущих Docker inputs, выполнить существующий Docker build с `npm run verify` и записать PASS/FAIL receipt. | Создаёт image/tag и ограниченные файлы в `~/.local/state/onliner/releases`; stable/dev не меняет. |
+| `release:apply -- <id>` | Проверить неизменность кандидата и stable, затем активировать готовый image через сохранённый Compose config. | Пересоздаёт только stable; при ошибке восстанавливает и отдельно проверяет прежний config. |
+| `release:rollback -- <id>` | Вернуть previous config успешной активации. | Пересоздаёт только stable; имеет собственный recovery path. |
+| `release:status` | Показать bounded receipts, stable/dev fingerprints и pending recovery. | Read-only. |
+| `release:test` | Выполнить изолированные Python smoke-тесты с fake backend. | Пишет только во временный каталог; Docker, HTTPS и private data не затрагивает. |
+
+Полный контракт и порядок операторской приёмки описаны в
+[`s920-release.md`](s920-release.md). `release:test` не входит в `npm test`,
+поскольку production Node image намеренно не получает Python dependency; сам
+release build по-прежнему проходит канонический `npm run verify` внутри
+существующего Dockerfile.
 
 ## Автоматические проверки
 
@@ -67,6 +84,7 @@ legacy entries — в [`../tools/legacy/tools.json`](../tools/legacy/tools.json)
 | `test:lead` | `tools/lead-smoke.js` | Lead transform, размещение команды и runtime wiring. |
 | `test:qa` | `tools/check.js` | Versioned fixtures из `tools/fixtures/qa/content/` и известные дефекты HTML/content. |
 | `test:telemetry-foundations` | `tools/telemetry-foundations-smoke.js` | Базовый telemetry contract. |
+| `test:publication` | `tools/publication-smoke.js` | Общую public boundary, отсутствие `archive/` и wiring Pages/Docker/serve. |
 
 В CI проверки выполняются до production build. Workflow находится в
 [`../.github/workflows/build.yml`](../.github/workflows/build.yml).
@@ -98,7 +116,7 @@ Fluent-логика находится в [`../tools/fluent.js`](../tools/fluent
 | Script | Purpose | Side effects |
 | --- | --- | --- |
 | `maintenance:archive` | Preview completed `YYYYMM` directories and recognized timestamped artifacts under `.chatgpt/`, `.handoff/`, and `.audit/`. | Read-only. |
-| `maintenance:archive:apply` | Archive completed monthly artifacts with a manifest, SHA-256 verification, and temporary partial outputs. | Writes to the sibling `onliner-archive/` directory and removes only verified source artifacts. |
+| `maintenance:archive:apply` | Archive completed monthly artifacts with a manifest, SHA-256 verification, and temporary partial outputs. | Writes to ignored `archive/workspace/` and removes only verified source artifacts. |
 | `maintenance:archive:schedule` | Register the archive operation in Windows Task Scheduler for day 1 of each month. | Creates or replaces the local scheduled task named `Onliner Monthly Workspace Archive`. |
 
 The archive workflow and recovery guarantees are documented in

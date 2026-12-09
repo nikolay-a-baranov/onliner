@@ -14,7 +14,7 @@ The main user-facing flow is:
 - generated storefront page in `index.html` from `tools/storefront/*`
 - generated legacy storefront page in `legacy.html` from
   `tools/legacy/storefront/*` only when `tools/build.js --legacy` is used
-- GitHub Pages currently publishes the repository checkout after build
+- GitHub Pages publishes the build-owned public artifact after verification
 
 Build module strategy is documented in
 [`decisions/AD-003-build-module-registry.md`](decisions/AD-003-build-module-registry.md).
@@ -102,16 +102,30 @@ Generated output:
 
 GitHub Pages delivery:
 
-- the current workflow uploads the repository root after running the build
+- `tools/build.js` owns one explicit public artifact boundary
+- the workflow verifies the project, stages `build/public/`, and uploads only
+  that directory
 - runtime-critical public paths are the generated storefront pages and `dist/**`
 - the Ledger viewer is generated at `ledger/index.html`; monthly analysis JSON
   stays local and is selected through the browser file input
-- source, docs, QA material, editor config, and server-only files are repository
-  content, not runtime dependencies
-- the long-term target is a build-owned publish directory so the workflow can
-  deploy only the public artifact without duplicating build knowledge
+- source, docs, QA material, editor config, `archive/`, and server-only files
+  are not copied into the public artifact
+- legacy serve, Docker, GitHub Pages, and dev consume the same build-owned
+  boundary; private dev/stable data mounts are explicit and exclude `archive/`
 - changing this boundary requires compatibility checks for Launchpad,
   standalone, and legacy bookmarklets
+
+S920 is a separate private Docker delivery surface. Its project-owned,
+two-phase prepare/apply/rollback mechanism is documented in
+[`s920-release.md`](s920-release.md). It reuses this repository's Dockerfile,
+Compose security contract and verification gate; it does not deploy GitHub
+Pages or alter Tailscale configuration. Release snapshots keep their existing
+bounded input mechanism and explicitly exclude `archive/`.
+
+Private retained data lives below the Git-ignored `archive/` boundary. See
+[`references.md`](references.md) for the tracked index and
+[`AD-006`](decisions/AD-006-private-archive-boundary.md) for ownership and
+publication constraints.
 
 When behavior needs to change, update the source layer and regenerate outputs.
 

@@ -121,6 +121,18 @@ production imports не должны зависеть от `qa/`.
 
 ## Документация
 
+Канонический репозиторий проекта: `/home/klanbarana/projects/onliner`;
+идентификатор Hub и MCP resource: `onliner`. Для актуального контекста
+используйте репозиторные документы через MCP, а не загруженные копии.
+Общие правила KB принадлежат Core (`kb:core/DOCUMENTATION.md`,
+`kb:core/GIT.md`); проектные инструкции — `AGENTS.md`.
+
+S920: текущий release-контракт описан в [`docs/s920-release.md`](docs/s920-release.md),
+история реализации — в [`docs/plans/s920-release-automation.md`](docs/plans/s920-release-automation.md).
+Stable и dev независимы; подготовка кандидата не означает его активацию.
+[`AUDIT_SERVER_MIGRATION.md`](AUDIT_SERVER_MIGRATION.md) — исторический аудит
+от 2026-10-21, не текущая спецификация окружения.
+
 - `docs/project.md` — карта проекта и куда смотреть при изменениях.
 - `docs/npm-scripts.md` — единый справочник по npm-командам, их коду и side
   effects.
@@ -128,6 +140,8 @@ production imports не должны зависеть от `qa/`.
 - `docs/structure.md` — текущая структура source layers.
 - `docs/README_DEV.md` — локальный dev-flow.
 - `docs/JAVASCRIPT.md` — правила JavaScript-кода и безопасного редактирования.
+- `docs/references.md` — индекс приватных ресурсов под исключённым из Git
+  `archive/`.
 - `docs/proofreading-evidence-workflow.md` — путь от телеметрии корректуры к
   проверенной и вручную одобренной задаче на улучшение.
 - `TODO.md` — единый backlog конкретных задач.
