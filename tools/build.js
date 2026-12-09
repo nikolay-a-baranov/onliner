@@ -124,9 +124,91 @@ const build = {
       registry: !buildArgs.has("--inline"),
     },
     publish: {
-      baseUrl: "https://nikolay-a-baranov.github.io/onliner",
+      baseUrl: process.env.ONLINER_BASE_URL || "https://nikolay-a-baranov.github.io/onliner",
       distPath: "dist",
       legacyDistPath: "dist/legacy",
+    },
+  },
+  public: {
+    entries: [
+      { path: "index.html", required: true },
+      { path: "sandbox.html", required: true },
+      { path: "dist", required: true },
+      { path: "ledger", required: true },
+      { path: "assets", required: true },
+      { path: "sandbox", required: true },
+      { path: "tools/storefront/app.js", required: true },
+      { path: "tools/storefront/styles.css", required: true },
+      { path: "legacy.html", required: false },
+    ],
+    local: [
+      "local-data/ledger",
+      "local-data/payroll",
+      "local-tools/nb-2027",
+    ],
+    assert(source, relative) {
+      const item = fs.lstatSync(source);
+      if (item.isSymbolicLink()) {
+        throw new Error(`UNSAFE_PUBLICATION_SOURCE:${relative}`);
+      }
+      if (!item.isDirectory()) return;
+      fs.readdirSync(source, { withFileTypes: true }).forEach((entry) => {
+        build.public.assert(
+          path.join(source, entry.name),
+          `${relative}/${entry.name}`,
+        );
+      });
+    },
+    copy(source, target, relative) {
+      build.public.assert(source, relative);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.cpSync(source, target, { recursive: true, dereference: false });
+    },
+    sync(target, options = {}) {
+      const destination = path.resolve(target);
+      const archive = path.join(build.root, "archive");
+      if (
+        destination === build.root ||
+        destination === archive ||
+        destination.startsWith(`${archive}${path.sep}`)
+      ) {
+        throw new Error("UNSAFE_PUBLICATION_TARGET");
+      }
+      const temporary = `${destination}.${process.pid}.${Date.now()}.partial`;
+      fs.rmSync(temporary, { recursive: true, force: true });
+      fs.mkdirSync(temporary, { recursive: true });
+      try {
+        build.public.entries.forEach((entry) => {
+          const source = path.join(build.root, entry.path);
+          if (!fs.existsSync(source)) {
+            if (entry.required) {
+              throw new Error(`MISSING_PUBLICATION_SOURCE:${entry.path}`);
+            }
+            return;
+          }
+          build.public.copy(
+            source,
+            path.join(temporary, entry.path),
+            entry.path,
+          );
+        });
+        if (options.local) {
+          build.public.local.forEach((relative) => {
+            const source = path.join(build.root, relative);
+            if (!fs.existsSync(source)) return;
+            build.public.assert(source, relative);
+            const link = path.join(temporary, relative);
+            fs.mkdirSync(path.dirname(link), { recursive: true });
+            fs.symlinkSync(source, link, "dir");
+          });
+        }
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.rmSync(destination, { recursive: true, force: true });
+        fs.renameSync(temporary, destination);
+      } finally {
+        fs.rmSync(temporary, { recursive: true, force: true });
+      }
+      return destination;
     },
   },
   icon: {
@@ -1140,7 +1222,14 @@ module.exports = { build };
 
 if (require.main === module) {
   try {
-    if (process.argv.includes("--watch")) build.watch();
+    const stage = process.argv.indexOf("--stage");
+    if (stage !== -1) {
+      const target = process.argv[stage + 1];
+      if (!target || target.startsWith("--")) {
+        throw new Error("MISSING_PUBLICATION_TARGET");
+      }
+      console.log(`Public artifact: ${build.public.sync(target)}`);
+    } else if (process.argv.includes("--watch")) build.watch();
     else build.run();
   } catch (error) {
     console.error(error);

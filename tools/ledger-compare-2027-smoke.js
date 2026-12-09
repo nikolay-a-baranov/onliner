@@ -31,9 +31,10 @@ const smoke = {
   },
   async run() {
     const workflow = fs.readFileSync(path.resolve(".github/workflows/build.yml"), "utf8");
-    assert.match(workflow, /Exclude local-only comparison/);
-    ["local-tools", "tools\/ledger\/compare-2027\.js", "tools\/ledger\/compare-local-app\.js", "tools\/ledger\/compare-local\.css", "tools\/ledger-compare-local\.js", "tools\/ledger-compare-2027-smoke\.js"].forEach((value) => assert.match(workflow, new RegExp(value)));
-    assert.doesNotMatch(fs.readFileSync(path.resolve("tools/build.js"), "utf8"), /ledger-compare-local|compare-local-app|local-tools/);
+    assert.match(workflow, /run: npm run public:stage/);
+    assert.match(workflow, /path: build\/public/);
+    assert.doesNotMatch(workflow, /Exclude local-only comparison|rm -rf local-tools/);
+    assert.doesNotMatch(fs.readFileSync(path.resolve("tools/build.js"), "utf8"), /ledger-compare-local|compare-local-app|compare-local\.css/);
     const file = pathToFileURL(path.resolve("tools/ledger/compare-2027.js")).href;
     const { ledgerCompare2027: model } = await import(file);
     const records = [

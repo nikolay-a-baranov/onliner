@@ -1,0 +1,109 @@
+# S920 Docker releases
+
+S920 stable использует двухфазный локальный release lifecycle. Подготовка всегда
+отделена от активации; ни build, ни успешная проверка не заменяют stable
+автоматически. Runtime-state хранится вне Git в
+`~/.local/state/onliner/releases/` с mode `0700`, receipts/configs — `0600`,
+snapshot — `0400`.
+
+## Контракт
+
+`npm run release:prepare` собирает точный snapshot разрешённых Docker inputs из
+`Dockerfile`, `.dockerignore`, `compose.yaml`, package metadata и деревьев,
+которые копирует Dockerfile. Symlink, private data, certificates, secrets,
+`node_modules`, generated/runtime data и превышение лимитов закрывают операцию с
+ошибкой. Dirty working tree разрешён: source of truth кандидата — хешированный
+snapshot, а не Git commit.
+
+Существующий `Dockerfile` выполняет `npm ci` по snapshot lockfile и
+`npm run verify`; затем та же build-сессия создаёт stable bundle с
+`ONLINER_BASE_URL`. Receipt связывает полный file manifest, snapshot SHA256,
+build args, Dockerfile, bounded log, tag и точный Docker image ID. Docker build
+cache не отключается. Подготовка не вызывает Compose `up`.
+
+`npm run release:apply -- <id>` принимает только подтверждённый `PASS` receipt,
+неизменённые snapshot/config/image и совпадающий текущий source manifest. Stable
+image, effective Compose config, security contract и dev fingerprint должны
+оставаться теми же, что при подготовке. Активация использует сохранённый
+rendered Compose config с `--no-build`; исходный config и image сохраняются до
+изменения контейнера.
+
+Перед заменой создаётся `operation.json`. Если процесс оборван, следующая
+изменяющая release-команда сначала восстанавливает recovery config, независимо
+проверяет его и пишет отдельный recovery receipt. При обычной ошибке apply
+восстановление происходит сразу. Неуспешное восстановление оставляет journal и
+возвращает ненулевой exit code для ручной диагностики.
+
+`npm run release:rollback -- <id>` откатывает только если указанный релиз сейчас
+является stable и имеет успешный activation receipt. Сам rollback также
+journaled; при его ошибке adapter пытается вернуть исходный активный кандидат и
+проверяет это отдельно. Повторный apply/rollback уже достигнутого состояния не
+пересоздаёт контейнер.
+
+## Runtime acceptance
+
+После каждого реального изменения adapter проверяет:
+
+- container health и точный image ID;
+- read-only root, user `node`, dropped capabilities, no-new-privileges, CPU,
+  memory, PID limit и loopback-only port;
+- три ожидаемых read-only private mounts;
+- локальный HTTP и существующий Tailscale HTTPS route;
+- storefront, `dist/launchpad.js`, manifest, Ledger/payroll/nb-2027 resources;
+- `404` для `archive/`, Git, env, key, secret, package, Docker/Compose и
+  build-tool paths;
+- неизменность существующего dev container fingerprint.
+
+Adapter не вызывает `tailscale`, не меняет serve/funnel/certificate settings и
+не перезапускает dev. Managed image содержит label с SHA256 `package-lock.json`.
+Новый `npm run dev` использует точный image работающего stable и отклоняет
+известное несовпадение dependency lock. Старые images без label остаются
+совместимым bootstrap-режимом; после первой managed activation проверка lockfile
+становится строгой.
+
+## Операционная приёмка
+
+Сначала только диагностика и подготовка:
+
+```bash
+npm run release:status
+npm run release:test
+npm run release:prepare
+```
+
+Из вывода сохранить `<id>` и вручную проверить
+`~/.local/state/onliner/releases/<id>.json`, image ID, snapshot SHA256 и bounded
+prepare log. Затем в отдельном согласованном окне:
+
+```bash
+npm run release:apply -- <id>
+npm run release:status
+docker inspect onliner --format '{{.Image}} {{.State.Health.Status}}'
+curl --fail --silent --show-error https://futro-s920.jackalope-smoot.ts.net:8443/dist/manifest.json >/dev/null
+curl --fail --silent --show-error https://futro-s920.jackalope-smoot.ts.net:8444/dist/manifest.json >/dev/null
+```
+
+Rollback — только операторское решение для уже активированного id:
+
+```bash
+npm run release:rollback -- <id>
+npm run release:status
+```
+
+Не удалять `operation.json` вручную. При `pendingRecovery` сначала сохранить
+status/error receipts; повторная изменяющая команда выполнит предусмотренное
+восстановление. Если recovery снова завершился ошибкой, остановиться и проверять
+сохранённые candidate/previous configs и фактический контейнер вручную.
+
+## Единая публикационная граница
+
+`tools/build.js` формирует build-owned public artifact только из storefront,
+`dist`, `ledger`, `sandbox` и необходимых CSS/JS/font/favicon assets. Docker,
+GitHub Pages, legacy serve и dev используют этот же staging-контракт; workflow
+не содержит независимого allowlist. Локальные runtime mounts остаются отдельным
+private-контуром и не включают `archive/`.
+
+Release snapshot по-прежнему содержит только существующие bounded Docker build
+inputs и не является вторым publish artifact. `archive/` отклоняется явно и
+проверяется изолированным release smoke. Это изменение не активирует release,
+не пересоздаёт stable/dev и не меняет Tailscale.

@@ -31,18 +31,15 @@ jobs:
         run: npm ci
 
       - name: Verify project
-        run: npm test
+        run: npm run verify
 
-      - name: 🧱 Build production artifacts
-        run: npm run build
-
-      - name: Exclude local-only comparison
-        run: rm -rf local-tools tools/ledger/compare-2027.js tools/ledger/compare-local-app.js tools/ledger/compare-local.css tools/ledger-compare-local.js tools/ledger-compare-2027-smoke.js
+      - name: 🧱 Stage public artifact
+        run: npm run public:stage
 
       - name: 📦 Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: build/public
 
       - name: 🚀 Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
