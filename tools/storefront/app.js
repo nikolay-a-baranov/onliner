@@ -303,6 +303,18 @@ const app = {
       if (!card) return "";
       const label = card.getAttribute("data-bookmark-label") || card.id || "";
       if (card.id !== "launchpad") return label;
+      const target = app.platform.target(app.mode.href(card, mode));
+      try {
+        const url = new URL(target);
+        if (/\.github\.io$/i.test(url.hostname)) return label;
+        if (url.hostname === "futro-s920.jackalope-smoot.ts.net") {
+          const environment = {
+            "8443": "STB",
+            "8444": "DEV",
+          }[url.port];
+          if (environment) return `${label} ${environment}`;
+        }
+      } catch {}
       if (mode === "javascript") return [label, app.mode.labels.javascript].filter(Boolean).join(" ");
       if (mode === "local") return [label, app.mode.localBookmarkLabel()].filter(Boolean).join(" ");
       return label;

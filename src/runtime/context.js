@@ -1,5 +1,5 @@
 export const context = {
-  localOrigin: "https://192.168.31.112:5500",
+  localOrigin: "https://futro-s920.jackalope-smoot.ts.net:8443",
   key(value = {}) {
     return [
       value.surface,
@@ -18,7 +18,7 @@ export const context = {
       local(value = "") {
         const host = String(value || "").toLowerCase();
         return (
-          ["localhost", "127.0.0.1", "::1", "192.168.31.112"].includes(host) ||
+          ["localhost", "127.0.0.1", "::1", "192.168.31.112", "futro-s920.jackalope-smoot.ts.net"].includes(host) ||
           /\.local$/i.test(host) ||
           /^10\./.test(host) ||
           /^192\.168\./.test(host) ||
@@ -38,7 +38,7 @@ export const context = {
       );
     },
     localUrl(value = new URL(location.href)) {
-      const url = new URL(context.localOrigin);
+      const url = new URL(value.protocol === "https:" && value.hostname === "futro-s920.jackalope-smoot.ts.net" && ["8443", "8444"].includes(value.port) ? value.origin : context.localOrigin);
       url.pathname = "/";
       url.search = "";
       url.hash = "";
