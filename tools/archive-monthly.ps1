@@ -47,7 +47,7 @@ $currentMonth = Get-Date -Format "yyyyMM"
 $archiveBase = if ($ArchiveRoot) {
   [System.IO.Path]::GetFullPath($ArchiveRoot)
 } else {
-  Join-Path (Split-Path -Parent $workspace) "onliner-archive\$(Get-Date -Format 'yyyy-MM')"
+  Join-Path $workspace "archive\workspace"
 }
 $scopes = @(
   [pscustomobject]@{ source = ".chatgpt"; pattern = '^(?:chatgpt-codex|codex-chatgpt)-(?<date>20\d{6})-\d{6}\.(?:md|zip)$' },

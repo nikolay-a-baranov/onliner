@@ -19,7 +19,7 @@ Git.
   project archive rather than in source or fixture directories.
 - The root `qa/` directory is an ignored local inbox and must not be a test or
   production dependency.
-- Completed raw captures move to a dated sibling `onliner-archive/` directory,
+- Completed raw captures move under the ignored `archive/workspace/` boundary,
   preserving relative paths and a checksum manifest.
 - Build output and secrets are not included in QA archives.
 

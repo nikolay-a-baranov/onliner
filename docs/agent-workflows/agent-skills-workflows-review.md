@@ -24,7 +24,7 @@
 | Передача Markdown | `.scripts/codex.ps1`; внешняя копия в `C:\Users\KB\Dev\.tools\codex.ps1` | Перенос в `.chatgpt/`, буфер обмена, активация VS Code; Stream Deck вызывает внешнюю копию |
 | Применение ZIP | `.scripts/unzip.ps1`; внешняя копия `C:\Users\KB\Dev\.tools\patch-onliner.ps1` | Применение ZIP в проект; Stream Deck вызывает внешнюю копию |
 | Каталоги результатов | `.chatgpt/`, `.audit/`, `.handoff/`, `.responses/` | Рабочие артефакты; `.responses/` требует выяснения текущей роли |
-| Месячное архивирование | `tools/archive-monthly.ps1`, `tools/schedule-monthly-archive.ps1`, `docs/decisions/AD-006-monthly-workspace-archive.md` | Отдельная действующая retention-механика; не менять без причины |
+| Месячное архивирование | `tools/archive-monthly.ps1`, `tools/schedule-monthly-archive.ps1`, `docs/decisions/AD-006-private-archive-boundary.md` | Действующая retention-механика внутри приватной границы `archive/workspace/` |
 
 ### Скилы на дату аудита
 
