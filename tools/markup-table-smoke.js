@@ -104,6 +104,32 @@ const rows = (value) =>
     "<strong>Раз два</strong>",
   );
   assert.equal(prepare("<strong>Раз два</strong>"), "<strong>Раз два</strong>");
+  const link = (text, url = "https://money.onliner.by/tag/rassledovanie-pro-edu") =>
+    `<a href="${url}" target="_blank">${text}</a>`;
+  const normalize = (value) => markup.normalize.run(value);
+  const quotesInside = [
+    [`«${link("Расследование про еду")}»`, link("«Расследование про еду»")],
+    [
+      `<p>Читайте «${link("Расследование")}», а ещё «${link("Второе", "https://a.onliner.by/y/")}».</p>`,
+      `<p>Читайте ${link("«Расследование»")}, а ещё ${link("«Второе»", "https://a.onliner.by/y/")}.</p>`,
+    ],
+    [
+      `<p>«${link("<strong>Жирное</strong>")}»</p>`,
+      `<p>${link("«<strong>Жирное»</strong>")}</p>`,
+    ],
+  ];
+  quotesInside.forEach(([source, expected]) => {
+    const result = normalize(source);
+    assert.equal(result, expected, source);
+    assert.equal(normalize(result), result, `idempotent: ${source}`);
+  });
+  [
+    `<p>«${link("Текст")} и ещё»</p>`,
+    `<p>«${link("«Уже внутри»")}»</p>`,
+    `<p>Он сказал ${link("Просто ссылка")} без кавычек.</p>`,
+  ].forEach((source) => {
+    assert.equal(normalize(source), source, source);
+  });
   console.log("markup table structure smoke: ok");
 })().catch((error) => {
   console.error(error);

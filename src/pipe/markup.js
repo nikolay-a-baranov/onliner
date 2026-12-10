@@ -1139,7 +1139,20 @@ export const markup = {
           return `<a href="${url}"${target}>${body}</a>`;
         },
       );
+      string = markup.link.quotes(string);
       return markup.link.normalizeTarget(string);
+    },
+    quotes(string) {
+      return string.replace(
+        /\u00AB(<a\b[^>]*>)((?:(?!<\/a>)[\s\S])*?)(<\/a>)\u00BB/g,
+        (full, open, body, close) =>
+          /^\s*[\u00AB\u00BB]|[\u00AB\u00BB]\s*$/.test(body)
+            ? full
+            : `${open}\u00AB${body.replace(
+                /((?:<\/(?!a\b)[a-z][a-z0-9]*>)*)$/i,
+                "\u00BB$1",
+              )}${close}`,
+      );
     },
   },
   table: {
