@@ -49,7 +49,7 @@ journaled; при его ошибке adapter пытается вернуть и
   memory, PID limit и loopback-only port;
 - три ожидаемых read-only private mounts;
 - локальный HTTP и существующий Tailscale HTTPS route;
-- storefront, `/app/`, `dist/launchpad.js`, manifest, Ledger/payroll/nb-2027 resources;
+- storefront, `/app/`, `dist/launchpad.js`, manifest, Ledger/payroll/hustle resources;
 - `404` для `archive/`, Git, env, key, secret, package, Docker/Compose и
   build-tool paths;
 - неизменность существующего dev container fingerprint.

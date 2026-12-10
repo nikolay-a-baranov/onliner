@@ -12,7 +12,7 @@ services:
     volumes:
       - "./local-data/ledger:/app/web/local-data/ledger:ro"
       - "./local-data/payroll:/app/web/local-data/payroll:ro"
-      - "./local-tools/nb-2027:/app/web/local-tools/nb-2027:ro"
+      - "./local-tools/hustle:/app/web/local-tools/hustle:ro"
     read_only: true
     mem_limit: 256m
     cpus: 1.0

@@ -152,7 +152,7 @@ const build = {
     local: [
       "local-data/ledger",
       "local-data/payroll",
-      "local-tools/nb-2027",
+      "local-tools/hustle",
     ],
     assert(source, relative) {
       const item = fs.lstatSync(source);

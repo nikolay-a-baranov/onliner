@@ -52,7 +52,7 @@ def stable(root, image=OLD_IMAGE, tag=OLD_TAG):
         } for source, target in (
             ("local-data/ledger", "/app/web/local-data/ledger"),
             ("local-data/payroll", "/app/web/local-data/payroll"),
-            ("local-tools/nb-2027", "/app/web/local-tools/nb-2027"),
+            ("local-tools/hustle", "/app/web/local-tools/hustle"),
         )], key=lambda item: item["target"]),
     }
 
@@ -120,7 +120,7 @@ class ReleaseSmoke(unittest.TestCase):
         self.state = Path(self.temporary.name) / "state"
         for directory in (
             "src", "assets", "tools", "sandbox", "app", ".github/workflows",
-            "local-data/ledger", "local-data/payroll", "local-tools/nb-2027",
+            "local-data/ledger", "local-data/payroll", "local-tools/hustle",
             "archive/workspace",
         ):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
@@ -141,7 +141,7 @@ class ReleaseSmoke(unittest.TestCase):
             "app/index.html": "app\n",
             "local-data/ledger/index.json": '{"private":true}\n',
             "local-data/payroll/nb.json": '{"private":true}\n',
-            "local-tools/nb-2027/index.html": "private\n",
+            "local-tools/hustle/index.html": "private\n",
             "archive/workspace/private.txt": "private archive\n",
             "secrets.local.json": '{"secret":true}\n',
         }

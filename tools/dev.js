@@ -193,7 +193,7 @@ function outside() {
     for (const name of [
       "local-data/ledger",
       "local-data/payroll",
-      "local-tools/nb-2027"
+      "local-tools/hustle"
     ]) {
       mount(name, true);
     }

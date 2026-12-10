@@ -405,7 +405,7 @@ def validate_security(value, root=ROOT):
     } for source, target in (
         ("local-data/ledger", "/app/web/local-data/ledger"),
         ("local-data/payroll", "/app/web/local-data/payroll"),
-        ("local-tools/nb-2027", "/app/web/local-tools/nb-2027"),
+        ("local-tools/hustle", "/app/web/local-tools/hustle"),
     )], key=lambda item: item["target"])
     requirements = [
         value.get("running"),
@@ -460,7 +460,7 @@ def web_acceptance():
             request(base, "/dist/manifest.json", 200, parse_json=True),
             request(base, "/local-data/ledger/index.json", 200, parse_json=True),
             request(base, "/local-data/payroll/nb.json", 200, parse_json=True),
-            request(base, "/local-tools/nb-2027/", 200),
+            request(base, "/local-tools/hustle/", 200),
         ])
         for path in (
             "/.git/config",

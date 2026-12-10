@@ -1,36 +1,44 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { build } = require("./build.js");
 
 const local = {
-  directory: path.join(process.cwd(), "local-tools", "nb-2027"),
+  name: "hustle",
+  directory() {
+    return path.join(build.root, "local-tools", local.name);
+  },
+  template() {
+    return build.read(path.join(build.path.ledgerDir(), "hustle.html"));
+  },
+  module() {
+    return build.registry.bundle(path.join(build.path.ledgerDir(), "compare-local-app.js"));
+  },
   html() {
-    return `<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>nb-2027</title>
-<link rel="icon" type="image/svg+xml" href="../../assets/images/ledger-favicon.svg">
-<link rel="stylesheet" href="../../tools/ledger/compare-local.css">
-</head>
-<body>
-<main id="app" class="page">
-  <header class="top"><div><h1>nb-2027</h1><p class="muted">Локальная ретроспектива · сценарий 2027-third-proofreader</p></div><div class="controls"><label class="control"><span>Месяц</span><select id="month"></select></label><label class="control"><span>Слов в минуту</span><input id="pace" type="number" min="1" step="1" value="100"></label><button id="export" type="button">Экспорт JSON</button></div></header>
-  <section id="warnings" class="warnings"></section>
-  <section class="panel"><h3>Покрытие источника</h3><div id="coverage" class="coverage"></div></section>
-  <section class="section panel"><h3>Дежурный на паре воскресенье—понедельник</h3><div id="rota" class="rota"></div></section>
-  <section class="section comparison"><article id="actual" class="panel"></article><article id="scenario" class="panel"></article></section>
-  <section class="section panel"><h2>Календарь нагрузки</h2><table><thead><tr><th>Дата публикации</th><th>Факт</th><th>Модель · Николай</th><th>Не назначено</th><th>Материалы</th></tr></thead><tbody id="calendar"></tbody></table></section>
-</main>
-<script type="module" src="../../tools/ledger/compare-local-app.js"></script>
-</body>
-</html>`;
+    return local
+      .template()
+      .replace("/* __SURFACE_DESIGN_TOKENS__ */", () => build.ledger.tokens())
+      .replace("/* __HUSTLE_MODULE__ */", () => local.module());
+  },
+  manifest() {
+    return `${JSON.stringify({
+      name: "Хасл · Onlíner",
+      short_name: "Хасл",
+      lang: "ru",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#0f1115",
+      theme_color: "#0f1115",
+      icons: [{ src: "../../assets/pwa/icon-hustle-192.png", sizes: "192x192", type: "image/png", purpose: "any" }],
+    }, null, 2)}\n`;
   },
   write() {
-    fs.mkdirSync(local.directory, { recursive: true });
-    const target = path.join(local.directory, "index.html");
-    fs.writeFileSync(target, local.html(), "utf8");
-    console.log(`Local comparison page: ${target}`);
+    fs.mkdirSync(local.directory(), { recursive: true });
+    const files = { "index.html": local.html(), "manifest.webmanifest": local.manifest() };
+    Object.entries(files).forEach(([name, content]) => {
+      fs.writeFileSync(path.join(local.directory(), name), content, "utf8");
+    });
+    console.log(`Local page: ${path.join(local.directory(), "index.html")}`);
   },
 };
 

@@ -27,7 +27,8 @@ npm.cmd run eval:prompts -- --run .eval/editorial-current.json
 
 | Script | Назначение | Side effects |
 | --- | --- | --- |
-| `dev` | Запускает изолированную dev-сборку и раздаёт build-owned public boundary; локальные Ledger/payroll/nb-2027 подключаются только как явно разрешённые private runtime mounts. | Пересобирает generated output; `archive/` не монтируется и не публикуется. |
+| `dev` | Запускает изолированную dev-сборку и раздаёт build-owned public boundary; локальные Ledger/payroll/hustle подключаются только как явно разрешённые private runtime mounts. | Пересобирает generated output; `archive/` не монтируется и не публикуется. |
+| `local:ledger-compare` | Генерирует приватную страницу `local-tools/hustle/` (Хасл) в одноразовом контейнере Node 24 без сети. | Пишет только в `local-tools/hustle/`; данные Ledger и payroll не копирует. |
 | `watch` | Проверяет Fluent-иконки, делает начальную сборку и следит за source-файлами. | Перезаписывает generated output после изменений. |
 | `serve` | Раздаёт временную копию build-owned public artifact по HTTP на порту `5173` без cache. | Пишет только во временный каталог; требует готовые generated output. |
 | `serve:https` | Раздаёт тот же public artifact по HTTPS с сертификатами из `.certs/`. | Пишет только во временный каталог; требует локальные сертификаты. |

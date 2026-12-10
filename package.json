@@ -49,7 +49,7 @@
     "secrets:apply": "node tools/secrets.js",
     "fluent:sync": "node tools/fluent.js sync",
     "fluent:check": "node tools/fluent.js check",
-    "local:ledger-compare": "node tools/ledger-compare-local.js"
+    "local:ledger-compare": "docker run --rm --network none -u $(id -u):$(id -g) -v \"$PWD\":/app -w /app node:24.15.0-bookworm-slim node tools/ledger-compare-local.js"
   },
   "devDependencies": {
     "http-server": "^14.1.1",
