@@ -286,16 +286,13 @@ export const createChars = (api) => {
       before: "„",
       after: "“",
     };
-    const data =
-      outer.open > outer.close
-        ? outer
-        : inner.open > inner.close
-          ? inner
-          : null;
-    if (!data) return null;
     const right = value.slice(start);
+    const data = [outer, inner]
+      .filter((item) => item.open > item.close)
+      .filter((item) => right.indexOf(item.after) >= 0)
+      .sort((a, b) => b.open - a.open)[0];
+    if (!data) return null;
     const close = right.indexOf(data.after);
-    if (close < 0) return null;
     return {
       start: data.open,
       end: start + close + data.after.length,
@@ -310,30 +307,30 @@ export const createChars = (api) => {
       ["«", "»"],
       ["„", "“"],
     ];
-    const outer = pairs.find(
-      ([open, close]) =>
-        value[range.start - 1] === open && value[range.end] === close,
-    );
-    if (outer) {
-      return {
-        start: range.start - outer[0].length,
-        end: range.end + outer[1].length,
-        bodyStart: range.start,
-        bodyEnd: range.end,
-      };
-    }
-    const inner = pairs.find(
+    const own = pairs.find(
       ([open, close]) =>
         range.end - range.start >= open.length + close.length &&
         value[range.start] === open &&
         value[range.end - 1] === close,
     );
-    if (!inner) return null;
+    if (own) {
+      return {
+        start: range.start,
+        end: range.end,
+        bodyStart: range.start + own[0].length,
+        bodyEnd: range.end - own[1].length,
+      };
+    }
+    const around = pairs.find(
+      ([open, close]) =>
+        value[range.start - 1] === open && value[range.end] === close,
+    );
+    if (!around) return null;
     return {
-      start: range.start,
-      end: range.end,
-      bodyStart: range.start + inner[0].length,
-      bodyEnd: range.end - inner[1].length,
+      start: range.start - around[0].length,
+      end: range.end + around[1].length,
+      bodyStart: range.start,
+      bodyEnd: range.end,
     };
   },
   quote(element) {

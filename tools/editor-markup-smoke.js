@@ -106,6 +106,26 @@ const run = async () => {
     { start: 4, end: 11, bodyStart: 5, bodyEnd: 10 },
   );
   assert.equal(api.quotedRange("Раз слово", 4, 9), null);
+  const nested = "«а „б“ в»";
+  assert.deepEqual(api.quoted(nested, nested.indexOf("б")), {
+    start: 3,
+    end: 6,
+    bodyStart: 4,
+    bodyEnd: 5,
+  });
+  assert.equal(api.quoted(nested, nested.indexOf("в")).start, 0);
+  assert.deepEqual(api.quotedRange(nested, 3, 6), {
+    start: 3,
+    end: 6,
+    bodyStart: 4,
+    bodyEnd: 5,
+  });
+  assert.deepEqual(api.quotedRange(nested, 4, 5), {
+    start: 3,
+    end: 6,
+    bodyStart: 4,
+    bodyEnd: 5,
+  });
   const listSource = "<ul><li>First</li><li>Second</li></ul>";
   api.editor = { visual: () => false };
   assert.equal(api.listActive({
