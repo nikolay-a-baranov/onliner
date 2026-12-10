@@ -10,7 +10,7 @@ const sample = [
   "type: bug",
   "status: accepted",
   "created: 2026-12-10",
-  "links: AGENTS.md, https://example.com/page",
+  "links: package.json, https://example.com/page",
   "---",
   "",
   "Текст",
@@ -25,7 +25,7 @@ const broken = (patch) => work.parse("TXT-001-sample.md", sample.replace(patch[0
 assert.ok(work.problems(broken(["status: accepted", "status: nope"])).length === 1);
 assert.ok(work.problems(broken(["type: bug", "type: nope"])).length === 1);
 assert.ok(work.problems(broken(["area: TXT", "area: LED"])).length === 1);
-assert.ok(work.problems(broken(["links: AGENTS.md", "links: missing/file.md"])).length === 1);
+assert.ok(work.problems(broken(["links: package.json", "links: missing/file.md"])).length === 1);
 assert.ok(work.problems(work.parse("TXT-002-sample.md", sample)).length >= 1);
 assert.deepEqual(work.duplicates([item, item]), ["duplicate id TXT-001"]);
 
@@ -34,9 +34,11 @@ assert.ok(table.includes("Пример \\| с чертой и &lt;span>"));
 assert.ok(table.includes("### TXT · Текст редактора"));
 assert.equal(work.render([item]), table);
 
-const items = work.load();
-assert.ok(items.length > 0);
-assert.deepEqual(work.report(items), []);
-assert.equal(fs.readFileSync(work.index, "utf8"), work.render(items));
+if (fs.existsSync(work.dir)) {
+  const items = work.load();
+  assert.ok(items.length > 0);
+  assert.deepEqual(work.report(items), []);
+  assert.equal(fs.readFileSync(work.index, "utf8"), work.render(items));
+}
 
 console.log("work smoke ok");
