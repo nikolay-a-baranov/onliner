@@ -2,7 +2,7 @@
   "schema": "onliner.prompt-index/v1",
   "note": "Единый реестр промптов, правил, лимитов и справочников. Роли — черновик (onliner-mcp-roles), утверждённого реестра ролей ещё нет. Справочники editorial/* физически остаются на месте: они входят в сборку (tools/build.js, tools/dev.js).",
   "items": [
-    { "id": "editorial.audit", "kind": "task", "file": "tasks/audit.md", "revision": "1", "roles": ["proofreader"] },
+    { "id": "editorial.audit", "kind": "task", "file": "tasks/audit.md", "revision": "2", "roles": ["proofreader"] },
     { "id": "editorial.slug", "kind": "task", "file": "tasks/slug.md", "revision": "1", "roles": ["proofreader", "journalist"] },
     { "id": "editorial.excerpt", "kind": "task", "file": "tasks/excerpt.md", "revision": "1", "roles": ["proofreader", "journalist"] },
     { "id": "editorial.edits", "kind": "task", "file": "tasks/edits.md", "revision": "1", "roles": ["proofreader"] },
