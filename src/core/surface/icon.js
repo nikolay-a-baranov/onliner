@@ -125,6 +125,7 @@ const emoji = {
     "globe-with-meridians": "\u{1F310}",
     "hammer-and-wrench": "\u{1F6E0}\uFE0F",
     honeybee: "\u{1F41D}",
+    keyboard: "\u2328\uFE0F",
     label: "\u{1F3F7}\uFE0F",
     ledger: "\u{1F4D2}",
     "locked-with-key": "\u{1F510}",

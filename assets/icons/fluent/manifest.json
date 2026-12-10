@@ -527,6 +527,13 @@
       ]
     },
     {
+      "name": "Dialpad",
+      "files": [
+        "dialpad_20_regular.svg",
+        "dialpad_24_regular.svg"
+      ]
+    },
+    {
       "name": "Document Text Extract",
       "files": [
         "document_text_extract_20_regular.svg",
@@ -778,6 +785,13 @@
         "incognito_20_regular.svg",
         "incognito_24_regular.svg",
         "incognito_28_regular.svg"
+      ]
+    },
+    {
+      "name": "Keyboard",
+      "files": [
+        "keyboard_20_regular.svg",
+        "keyboard_24_regular.svg"
       ]
     },
     {

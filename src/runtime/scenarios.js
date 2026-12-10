@@ -1778,6 +1778,29 @@ const developer = {
   },
 };
 export const scenarios = {
+  editorGroups() {
+    const source = ribbon.commands.groups;
+    const ids = (list) => [
+      ...new Set(
+        (Array.isArray(list) ? list : [])
+          .map((item) => command.id(item))
+          .filter(Boolean),
+      ),
+    ];
+    const prep = source.prep.commands.filter(
+      (item) => !["sanitize", "mirror", "reader"].includes(command.id(item)),
+    );
+    const fields = source.fields.variants[0].commands;
+    return [
+      { id: "prep", commands: ids(prep) },
+      { id: "shift", commands: ids(source.shift.editor) },
+      { id: "tokens", commands: ids(source.tokens) },
+      { id: "chars", commands: ids(source.chars) },
+      { id: "markup", commands: ids(source.markup) },
+      { id: "search", commands: ids(source.search) },
+      { id: "fields", commands: ids(fields) },
+    ];
+  },
   access(value = {}) {
     return {
       users: list.values(value.users),

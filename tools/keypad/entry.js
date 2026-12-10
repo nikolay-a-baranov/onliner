@@ -8,6 +8,14 @@ const page = {
   launcher() {
     return window.__ONLINER_LAUNCHPAD__ || null;
   },
+  active(id) {
+    const lp = window.__ONLINER_LAUNCHPAD__;
+    try {
+      return Boolean(lp?.command?.active?.({ id }));
+    } catch {
+      return false;
+    }
+  },
   run(id) {
     const launcher = page.launcher();
     if (!launcher || typeof launcher.runCommand !== "function") return false;
@@ -16,12 +24,14 @@ const page = {
     return done;
   },
   theme() {
-    return document.documentElement.dataset.uiTheme || "light";
+    const saved = keypad.theme.get("");
+    if (saved) return saved;
+    const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    return dark ? "dark" : "light";
   },
-  sync(control) {
-    document
-      .getElementById("keypad-toggle")
-      ?.setAttribute("aria-pressed", String(control.isOpen()));
+  apply(value) {
+    document.documentElement.dataset.uiTheme = value;
+    return value;
   },
   start() {
     const control = keypad.create({
@@ -29,13 +39,12 @@ const page = {
       run: page.run,
       fields: page.field,
       theme: page.theme,
+      onTheme: page.apply,
+      current: "chars",
+      active: page.active,
     });
-    document.getElementById("keypad-toggle")?.addEventListener("click", () => {
-      control.toggle();
-      page.sync(control);
-    });
+    page.apply(page.theme());
     control.open();
-    page.sync(control);
     page.field()?.focus();
   },
 };

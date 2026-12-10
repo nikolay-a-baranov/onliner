@@ -19,6 +19,9 @@ const fake = {
       addEventListener(type, handler) {
         listeners[type] = handler;
       },
+      removeEventListener(type) {
+        delete listeners[type];
+      },
       setAttribute(name, value) {
         attributes.set(name, String(value));
       },
@@ -55,20 +58,21 @@ const run = async () => {
   const ids = layout.ids();
   assert.deepEqual(
     groups.map((group) => group.id),
-    ["marks", "text", "move", "markup"],
+    ["prep", "shift", "tokens", "chars", "markup", "search", "fields"],
   );
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.length >= 30);
+  assert.ok(ids.length >= 25);
+  groups.forEach((group) => assert.ok(group.emoji, `${group.id} emoji`));
   ["google", "yandex", "gramota", "kinopoisk"].forEach((id) => {
-    assert.ok(!ids.includes(id), `search command ${id} must stay out`);
+    assert.ok(ids.includes(id), `search command ${id} must be present`);
   });
-  ["cleanup", "audit", "edits", "chain", "reader", "titles"].forEach((id) => {
+  ["chain", "reader", "mirror", "sanitize"].forEach((id) => {
     assert.ok(!ids.includes(id), `page command ${id} must stay out`);
   });
   groups.forEach((group) => {
     group.commands.forEach((value) => {
       assert.ok(value.title, `${value.id} title`);
-      assert.ok(value.glyph, `${value.id} glyph`);
+      assert.ok(value.glyph || value.logo, `${value.id} media`);
     });
   });
   const source = fs.readFileSync(path.join(root, "src/actions.js"), "utf8");
@@ -81,17 +85,26 @@ const run = async () => {
     assert.ok(key.test(block), `${id} must be a registered action`);
   });
   global.document = { querySelectorAll: () => [] };
-  const panel = keypad.view.panel({ groups, current: "text", system: false });
-  assert.match(panel, /data-keypad-tab="marks" aria-selected="false"/);
-  assert.match(panel, /data-keypad-tab="text" aria-selected="true"/);
-  assert.match(panel, /data-keypad-keys="text"[^>]*>/);
-  assert.match(panel, /data-keypad-keys="marks"[^>]* hidden>/);
+  const panel = keypad.view.panel({ groups, mode: "pad", theme: "light" });
+  groups.forEach((group, index) => {
+    assert.match(panel, new RegExp(`data-keypad-tab="${group.id}" aria-pressed="${index === 0}"`));
+  });
+  assert.match(panel, /data-keypad-marker="true"/);
+  assert.match(panel, /data-keypad-close="true"/);
+  assert.match(panel, /data-keypad-open="true"/);
+  assert.match(panel, /data-emoji="keyboard"/);
+  assert.match(panel, /data-keypad-group="tokens"[^>]* hidden/);
+  assert.doesNotMatch(panel, /data-keypad-group="prep"[^>]* hidden/);
+  assert.doesNotMatch(panel, /keypad-seg-label">Кейпад/);
+  groups.forEach((group) => {
+    assert.match(panel, new RegExp(`data-keypad-group="${group.id}"`));
+  });
   assert.match(panel, /data-keypad-command="bold"/);
-  assert.match(panel, /aria-pressed="false"/);
-  assert.equal(
-    keypad.view.panel({ groups, current: "", system: true }).includes('aria-pressed="true"'),
-    true,
-  );
+  assert.match(panel, /data-keypad-mode="pad" aria-pressed="true"/);
+  assert.match(panel, /data-keypad-mode="system" aria-pressed="false"/);
+  assert.match(panel, /data-emoji="new-moon"/);
+  assert.match(keypad.view.panel({ groups, mode: "system", theme: "dark" }), /data-keypad-mode="system" aria-pressed="true"/);
+  assert.match(keypad.view.panel({ groups, mode: "pad", theme: "dark" }), /data-emoji="full-moon"/);
 
   const head = fake.node();
   const body = fake.node();
@@ -104,14 +117,17 @@ const run = async () => {
     documentElement,
     getElementById: () => null,
     querySelectorAll: () => [],
-    createElement: () => fake.node(),
+    createElement: () => Object.assign(fake.node(), { style: {} }),
   };
-  global.window = {};
+  const viewport = { height: 800, offsetTop: 0, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, removeEventListener() {} };
+  global.window = { innerHeight: 800, visualViewport: viewport };
   const field = fake.node();
   field.setAttribute("inputmode", "url");
   const other = fake.node();
   const calls = [];
+  const themes = [];
   const control = keypad.create({
+    onTheme: (value) => themes.push(value),
     groups,
     run: (id) => {
       calls.push(id);
@@ -134,17 +150,36 @@ const run = async () => {
   press({ keypadCommand: "bold" });
   press({ keypadCommand: "dash" });
   assert.deepEqual(calls, ["bold", "dash"]);
-  press({ keypadTab: "move" });
-  assert.match(node.innerHTML, /data-keypad-tab="move" aria-selected="true"/);
-  press({ keypadTab: "missing" });
-  assert.match(node.innerHTML, /data-keypad-tab="move" aria-selected="true"/);
-  press({ keypadSystem: "true" });
+  assert.equal(press({ keypadTab: "shift" }), true);
+  assert.equal(press({ keypadTab: "missing" }), false);
+  press({ keypadMode: "system" });
+  assert.equal(node.dataset.keypadMode, "system");
   assert.equal(field.getAttribute("inputmode"), "url");
   assert.equal(other.getAttribute("inputmode"), null);
   assert.equal(field.focused, 1);
-  press({ keypadSystem: "true" });
+  press({ keypadMode: "pad" });
+  assert.equal(node.dataset.keypadMode, "pad");
   assert.equal(field.getAttribute("inputmode"), "none");
+  press({ keypadMode: "system" });
+  viewport.height = 500;
+  viewport.handlers.resize();
+  assert.equal(node.dataset.keypadMode, "system");
+  viewport.height = 800;
+  viewport.handlers.resize();
+  assert.equal(node.dataset.keypadMode, "pad");
+  assert.equal(field.getAttribute("inputmode"), "none");
+  const before = node.dataset.theme;
+  const next = before === "dark" ? "light" : "dark";
+  press({ keypadTheme: "true" });
+  assert.equal(node.dataset.theme, next);
+  assert.equal(themes.at(-1), next);
   press({ keypadClose: "true" });
+  assert.equal(node.dataset.keypadCollapsed, "true");
+  assert.equal(field.getAttribute("inputmode"), "url");
+  press({ keypadOpen: "true" });
+  assert.equal(node.dataset.keypadCollapsed, undefined);
+  assert.equal(field.getAttribute("inputmode"), "none");
+  control.close();
   assert.equal(control.isOpen(), false);
   assert.equal(field.getAttribute("inputmode"), "url");
   assert.equal(other.getAttribute("inputmode"), null);
@@ -161,7 +196,7 @@ const run = async () => {
   const html = build.keypad.html();
   assert.match(html, /<script src="\.\.\/\.\.\/dist\/launchpad\.js"><\/script>/);
   assert.match(html, /<script src="keypad\.js"><\/script>/);
-  assert.match(html, /id="keypad-toggle"/);
+  assert.doesNotMatch(html, /keypad-toggle/);
   assert.match(html, /<textarea id="content"/);
   const script = build.keypad.script();
   assert.match(script, /onliner-keypad/);
