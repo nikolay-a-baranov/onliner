@@ -60,6 +60,7 @@
 | [PLT-007](items/PLT-007-telemetry-analysis-duplicate.md) | debt | proposed | onliner-telemetry-analysis v0.1–v0.4 без SKILL.md: убрать дубль в archive/ |
 | [PLT-008](items/PLT-008-stale-assistant-docs.md) | debt | proposed | Устаревшие docs/assistant-tasks-workflow.md и .chatgpt/README.md |
 | [PLT-009](items/PLT-009-pwa-home-button.md) | feature | accepted | PWA: кнопка возврата на домашний экран на страницах Ledger, Год, Песочница |
+| [PLT-010](items/PLT-010-unified-asset-sync.md) | debt | accepted | Одна процедура sync для локальных иконок и эмодзи (Fluent + Fluent Emoji) |
 
 ## По типам
 
@@ -114,6 +115,7 @@
 | --- | --- | --- | --- |
 | [PLT-007](items/PLT-007-telemetry-analysis-duplicate.md) | debt | proposed | onliner-telemetry-analysis v0.1–v0.4 без SKILL.md: убрать дубль в archive/ |
 | [PLT-008](items/PLT-008-stale-assistant-docs.md) | debt | proposed | Устаревшие docs/assistant-tasks-workflow.md и .chatgpt/README.md |
+| [PLT-010](items/PLT-010-unified-asset-sync.md) | debt | accepted | Одна процедура sync для локальных иконок и эмодзи (Fluent + Fluent Emoji) |
 
 ## По статусам
 
@@ -141,6 +143,7 @@
 | [LPD-001](items/LPD-001-evergreen-tree-emoji-glyph.md) | feature | accepted | Эмоджи: Evergreen Tree \| Глиф: Tree Evergreen |
 | [MED-001](items/MED-001-image-width-change.md) | feature | accepted | Изменение ширины картинки |
 | [PLT-009](items/PLT-009-pwa-home-button.md) | feature | accepted | PWA: кнопка возврата на домашний экран на страницах Ledger, Год, Песочница |
+| [PLT-010](items/PLT-010-unified-asset-sync.md) | debt | accepted | Одна процедура sync для локальных иконок и эмодзи (Fluent + Fluent Emoji) |
 | [TXT-001](items/TXT-001-spaces-after-span-removal.md) | bug | accepted | Проверить пробелы после удаления &lt;span> (@ЮК) |
 | [TXT-002](items/TXT-002-list-em-enumeration.md) | bug | accepted | list: не отрабатывает на перечислениях в &lt;em> |
 | [TXT-003](items/TXT-003-s-polovinoj-numeral-ending.md) | bug | accepted | Выделение окончания «с половиной» у основного числительного |
