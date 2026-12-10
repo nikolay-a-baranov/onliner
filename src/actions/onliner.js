@@ -1,4 +1,5 @@
 import { cms } from "../core/cms.js";
+import { catalog } from "../core/madtest-catalog.js";
 
 export const createOnliner = () => {
   const text = {
@@ -217,9 +218,21 @@ export const createOnliner = () => {
   };
   const wordpress = {
     madtest: {
+      listen() {
+        if (window.__madtestAnswerInstalled) return false;
+        window.__madtestAnswerInstalled = true;
+        window.addEventListener("message", (event) => {
+          const pair = catalog.take(event);
+          if (pair) catalog.learn(pair);
+        });
+        return true;
+      },
+      url(id = "") {
+        return catalog.target(id, catalog.find(catalog.read(), id), location.origin);
+      },
       open(id = "") {
-        const hash = id ? `#madtest-find=${encodeURIComponent(id)}` : "";
-        open(`https://madtest.ru/app/${hash}`, "_blank");
+        wordpress.madtest.listen();
+        open(wordpress.madtest.url(id), "_blank");
       },
     },
     watch(tab, value) {

@@ -262,6 +262,11 @@ const site = {
     alt: "WordPress",
     source: "assets/images/wordpress-logo.svg",
   },
+  madtest: {
+    domain: "madtest.ru",
+    alt: "Madtest",
+    source: "assets/images/madtest-logo.png",
+  },
   gemini: {
     domain: "google.com",
     alt: "Gemini",

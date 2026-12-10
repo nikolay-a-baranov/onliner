@@ -224,7 +224,7 @@ const smoke = {
     assert.match(ledgerYear, /year: new URLSearchParams\(location\.search\)\.get\("year"\) \|\| ""/);
     assert.match(ledger, /\.raw-picker select optgroup \{ color: var\(--text\); font-weight: 400; background: #202329; \}/);
     assert.match(ledger, /<img class="link-icon link-icon-madtest" src="\.\.\/assets\/images\/madtest-logo\.png" alt="Madtest">/);
-    assert.doesNotMatch(ledger, /raw-title-madtest" href=/);
+    assert.match(ledger, /<a class="link-pill raw-title-madtest" href="https:\/\/madtest\.ru\/app\/#madtest-find=\$\{encodeURIComponent\(madtestId\)\}" target="_blank" rel="noreferrer" title="Madtest">/);
     assert.match(ledger, /\.title-meta \.link-pill \{ vertical-align: middle; \}/);
     assert.match(ledger, /const pieces = \[admin, madtest, authorHtml, proofreaderHtml/);
     assert.match(ledger, /data-raw-proofreader="\$\{escapeHtml\(proofreaderId\)\}" data-active="\$\{state\.raw\.selected === proofreaderId\}"/);

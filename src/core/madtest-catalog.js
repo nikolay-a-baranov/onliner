@@ -56,6 +56,51 @@ const catalog = {
     if (!Object.keys(next).length) return false;
     return catalog.write(catalog.merge(catalog.read(storage), next), storage);
   },
+  edit(id) {
+    return `https://madtest.ru/app/tests/${id}/main`;
+  },
+  origin(value) {
+    try {
+      const url = new URL(String(value || ""));
+      const host = url.hostname.toLowerCase();
+      if (url.protocol !== "https:") return "";
+      if (host !== "onliner.by" && !host.endsWith(".onliner.by")) return "";
+      return url.origin;
+    } catch {
+      return "";
+    }
+  },
+  from(hash) {
+    const raw = String(hash || "").match(/madtest-from=([^&]+)/)?.[1] || "";
+    try {
+      return catalog.origin(decodeURIComponent(raw));
+    } catch {
+      return "";
+    }
+  },
+  target(externalId, known, from) {
+    if (known) return catalog.edit(known);
+    const value = String(externalId || "").trim();
+    if (!value) return "https://madtest.ru/app/";
+    const origin = catalog.origin(from);
+    const parts = [
+      `madtest-find=${encodeURIComponent(value)}`,
+      origin ? `madtest-from=${encodeURIComponent(origin)}` : "",
+    ].filter(Boolean);
+    return `https://madtest.ru/app/#${parts.join("&")}`;
+  },
+  message(externalId, id) {
+    return {
+      type: "madtest-found",
+      externalId: String(externalId || ""),
+      id: String(id || ""),
+    };
+  },
+  take(event, origin = "https://madtest.ru") {
+    if (event?.origin !== origin) return null;
+    if (event?.data?.type !== "madtest-found") return null;
+    return catalog.accept(event.data);
+  },
   url(value, origin = globalThis.location?.origin) {
     try {
       const url = new URL(String(value || ""), origin);

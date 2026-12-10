@@ -51,7 +51,7 @@ const byId = {
   },
   "project.home.madtest": {
     title: "Madtest",
-    favicon: "madtest.ru",
+    logo: "madtest",
     close: "stay",
   },
   cleanup: {
@@ -524,7 +524,7 @@ const byId = {
   },
   "madtest.find": {
     title: "Madtest",
-    favicon: "madtest.ru",
+    logo: "madtest",
     close: "group",
   },
   sanitize: {

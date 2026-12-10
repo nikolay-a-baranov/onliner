@@ -74,6 +74,29 @@ const memory = () => {
   assert.equal(catalog.method("/api/admin/tests", { method: "post" }), "POST");
   assert.equal(catalog.method(new Request("https://madtest.ru/api/admin/tests", { method: "POST", body: "{}" })), "POST");
 
+  assert.equal(catalog.edit("208434"), "https://madtest.ru/app/tests/208434/main");
+  assert.equal(catalog.origin("https://people.onliner.by/wp-admin/post.php?post=1"), "https://people.onliner.by");
+  assert.equal(catalog.origin("https://onliner.by/"), "https://onliner.by");
+  assert.equal(catalog.origin("http://people.onliner.by/"), "");
+  assert.equal(catalog.origin("https://evilonliner.by/"), "");
+  assert.equal(catalog.origin("https://onliner.by.evil.example/"), "");
+  assert.equal(catalog.origin("not a url"), "");
+  assert.equal(catalog.from("#madtest-find=a98QNlg6&madtest-from=https%3A%2F%2Fpeople.onliner.by"), "https://people.onliner.by");
+  assert.equal(catalog.from("#madtest-find=a98QNlg6&madtest-from=https%3A%2F%2Fevil.example"), "");
+  assert.equal(catalog.from("#madtest-find=a98QNlg6&madtest-from=%E0%A4%A"), "");
+  assert.equal(catalog.from(""), "");
+  assert.equal(catalog.target("a98QNlg6", "208434", "https://people.onliner.by"), "https://madtest.ru/app/tests/208434/main");
+  assert.equal(catalog.target("a98QNlg6", "", "https://people.onliner.by"), "https://madtest.ru/app/#madtest-find=a98QNlg6&madtest-from=https%3A%2F%2Fpeople.onliner.by");
+  assert.equal(catalog.target("a98QNlg6", "", "https://evil.example"), "https://madtest.ru/app/#madtest-find=a98QNlg6");
+  assert.equal(catalog.target("", "", "https://people.onliner.by"), "https://madtest.ru/app/");
+  assert.deepEqual(catalog.message("a98QNlg6", 208434), { type: "madtest-found", externalId: "a98QNlg6", id: "208434" });
+  const good = { origin: "https://madtest.ru", data: catalog.message("a98QNlg6", 208434) };
+  assert.deepEqual(catalog.take(good), { id: "208434", externalId: "a98QNlg6" });
+  assert.equal(catalog.take({ ...good, origin: "https://evil.example" }), null);
+  assert.equal(catalog.take({ ...good, data: { ...good.data, type: "other" } }), null);
+  assert.equal(catalog.take({ ...good, data: catalog.message("short", "x") }), null);
+  assert.equal(catalog.take(null), null);
+
   const calls = [];
   const state = { storage: memory() };
   globalThis.location = { origin };
