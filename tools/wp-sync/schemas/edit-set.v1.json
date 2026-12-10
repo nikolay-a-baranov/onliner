@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "edit-set.v1",
+  "description": "Corrections to one post as a list of was/became operations plus the resulting values of the changed fields only. Applied to the open admin page by the page-side command; the Update and Publish buttons are never pressed.",
+  "type": "object",
+  "required": ["schema", "id", "key", "base_rev", "created_at", "ops", "result"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "edit-set.v1" },
+    "id": { "type": "string", "pattern": "^e1:[0-9a-f]{14}$" },
+    "key": { "type": "string", "pattern": "^[a-z]+\\.onliner\\.by/[1-9][0-9]{0,11}$" },
+    "base_rev": { "type": "string", "pattern": "^r1:[0-9a-f]{28}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "author": { "type": "string" },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["field", "at", "from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "enum": ["title", "slug", "seo_title", "excerpt", "favourite_title", "content_html"] },
+              "at": { "type": "integer", "minimum": 0 },
+              "from": { "type": "string" },
+              "to": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["field", "from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "enum": ["rotation_titles", "categories", "tags"] },
+              "from": { "type": "array", "items": { "type": "string" } },
+              "to": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        ]
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["fields"],
+      "additionalProperties": false,
+      "properties": {
+        "fields": { "type": "object", "minProperties": 1 }
+      }
+    }
+  }
+}

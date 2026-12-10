@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "post.v1",
+  "description": "Snapshot of one WordPress post taken from the admin page. Fields are normalized (see tools/wp-sync/core.js). Photos and attachments are not transferred, only links inside content_html.",
+  "type": "object",
+  "required": ["schema", "key", "host", "postId", "taken_at", "rev", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "post.v1" },
+    "key": { "type": "string", "pattern": "^[a-z]+\\.onliner\\.by/[1-9][0-9]{0,11}$" },
+    "host": { "type": "string", "pattern": "^[a-z]+\\.onliner\\.by$" },
+    "postId": { "type": "string", "pattern": "^[1-9][0-9]{0,11}$" },
+    "url": { "type": "string" },
+    "taken_at": { "type": "string", "format": "date-time" },
+    "status": { "type": "string" },
+    "modified": { "type": "string" },
+    "rev": { "type": "string", "pattern": "^r1:[0-9a-f]{28}$" },
+    "fields": {
+      "type": "object",
+      "required": ["title", "slug", "seo_title", "excerpt", "favourite_title", "content_html", "rotation_titles", "categories", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "maxLength": 2000 },
+        "slug": { "type": "string", "maxLength": 2000 },
+        "seo_title": { "type": "string", "maxLength": 2000 },
+        "excerpt": { "type": "string", "maxLength": 2000 },
+        "favourite_title": { "type": "string", "maxLength": 2000 },
+        "content_html": { "type": "string" },
+        "rotation_titles": { "type": "array", "maxItems": 200, "items": { "type": "string" } },
+        "categories": { "type": "array", "maxItems": 200, "items": { "type": "string" } },
+        "tags": { "type": "array", "maxItems": 200, "items": { "type": "string" } }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": { "content_bytes": { "type": "integer", "minimum": 0, "maximum": 524288 } }
+    }
+  }
+}
