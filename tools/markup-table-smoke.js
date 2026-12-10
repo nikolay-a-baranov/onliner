@@ -156,6 +156,33 @@ const rows = (value) =>
   assert.equal(rich(processed), processed, "before-after idempotent");
   assert.equal(syntax.shortcode.classify("before-after"), syntax.shortcode.classify("onliner-gallery"));
   assert.equal(syntax.shortcode.classify("before-after"), syntax.tag.classify("img"));
+  const edgeCases = [
+    ["<h2> Заголовок</h2>", "<h2>Заголовок</h2>"],
+    ["<h2>\u00A0Заголовок</h2>", "<h2>Заголовок</h2>"],
+    ["<h2>&nbsp;Заголовок</h2>", "<h2>Заголовок</h2>"],
+    ["<h2><span style=\"x\"> </span>Заголовок</h2>", "<h2>Заголовок</h2>"],
+    ["<h2><strong></strong> Заголовок</h2>", "<h2>Заголовок</h2>"],
+    ["<h2><em><strong> Заголовок</strong></em></h2>", "<h2><em><strong>Заголовок</strong></em></h2>"],
+    ["<h2><strong> Заголовок</strong> и ещё</h2>", "<h2><strong>Заголовок</strong> и ещё</h2>"],
+    ["<ul>\n<li> Пункт</li>\n<li><span> </span>Второй</li>\n</ul>", "<ul>\n\t<li>Пункт</li>\n\t<li>Второй</li>\n</ul>"],
+    ["<p><strong> Текст</strong> дальше</p>", "<strong>Текст</strong> дальше"],
+  ];
+  edgeCases.forEach(([source, expected]) => {
+    const result = rich(source).split("<!--more-->")[0].trim();
+    assert.equal(result, expected, source);
+    assert.equal(rich(result).split("<!--more-->")[0].trim(), result, `idempotent: ${source}`);
+  });
+  [
+    "<p>Он <strong>сказал </strong>это и <em>ушёл</em>.</p>",
+    "<ul>\n\t<li>Пункт\n<ul>\n\t<li>Вложенный</li>\n</ul>\n</li>\n</ul>",
+  ].forEach((source) => {
+    const result = rich(source).split("<!--more-->")[0].trim();
+    assert.ok(
+      !/<(?:h[1-6]|li)\b[^>]*>(?:<[a-z][^>]*>)*[ \t\u00A0]/.test(result),
+      result,
+    );
+    assert.ok(/сказал|Вложенный/.test(result), result);
+  });
   console.log("markup table structure smoke: ok");
 })().catch((error) => {
   console.error(error);

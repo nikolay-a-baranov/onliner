@@ -119,6 +119,33 @@ const helper = {
         .replace(/<\/li>\s*<li\b([^>]*)>/gi, "</li>\n\t<li$1>")
         .replace(/(^|\n)\s*(<li\b)/gi, "$1\t$2");
     },
+    edges(string) {
+      const space = String.raw`(?:[\s\u00A0\u200B\uFEFF]|&nbsp;|&#160;)`;
+      const inline = "(?:strong|em|a|span|b|i|u|sup|sub)";
+      const owner = "(?:h[1-6]|li|td|th|dt|dd)";
+      const blocks = "(?:ul|ol|li|p|div|blockquote|table|thead|tbody|tr|td|th|h[1-6]|dl|dt|dd|img)";
+      const start = new RegExp(
+        `(<${owner}\\b[^>]*>(?:<${inline}\\b[^>]*>)*)${space}+(?!<${blocks}\\b)`,
+        "gi",
+      );
+      const end = new RegExp(
+        `(?<!\\s)(?<!<\\/${blocks}>)${space}+((?:<\\/${inline}>)*<\\/${owner}>)`,
+        "gi",
+      );
+      const lineStart = new RegExp(
+        `(^|\\n)((?:<${inline}\\b[^>]*>)+)${space}+`,
+        "gi",
+      );
+      const lineEnd = new RegExp(
+        `${space}+((?:<\\/${inline}>)+)(?=\\n|$)`,
+        "gi",
+      );
+      return String(string || "")
+        .replace(start, "$1")
+        .replace(end, "$1")
+        .replace(lineStart, "$1$2")
+        .replace(lineEnd, "$1");
+    },
     normalize(string) {
       const protectedText = helper.block.shortcode.protect(string);
       return protectedText.restore(
@@ -144,6 +171,7 @@ const helper = {
             .replace(/(<a\b[^>]*>)\n+(<img\b[^>]*>)/gi, "$1$2")
             .replace(/(<img\b[^>]*>)\n+(<\/a>)/gi, "$1$2"),
         helper.compact.run,
+        helper.block.edges,
         (value) => value.replace(/\n{3,}/g, "\n\n"),
         ),
       );
