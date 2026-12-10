@@ -29,7 +29,7 @@ export const createMoves = (api) => ({
   quoteLead(range, value) {
     const text = value.slice(range.start, range.end);
     const skip = text.match(
-      /^(?:\s|<(?:em|strong)(?:\s[^>]*)?>|<\/(?:em|strong)>)*(?:—\s+)?/i,
+      /^(?:\s|<(?:em|strong)(?:\s[^>]*)?>|<\/(?:em|strong)>)*(?:[—–](?:\s|&nbsp;|&#160;)+)?/i,
     )?.[0].length;
     if (!skip) return range;
     return {
@@ -39,9 +39,9 @@ export const createMoves = (api) => ({
   },
   sentenceEnd(text, index) {
     const mark = text[index] || "";
-    if (/[!?…]/.test(mark)) return true;
-    if (mark !== ".") return false;
-    const rest = text.slice(index + 1).match(/^(?:\s|[»“"')\]])*/)?.[0] || "";
+    if (mark === "?") return true;
+    if (!/[.!…]/.test(mark)) return false;
+    const rest = text.slice(index + 1).match(/^(?:\s|[»“"')\]—–])*/)?.[0] || "";
     const next = text[index + 1 + rest.length] || "";
     if (!next) return true;
     return /[A-ZА-ЯЁ0-9<]/.test(next);
@@ -90,43 +90,38 @@ export const createMoves = (api) => ({
     if (/^[«»„“"'()[\]{}]$/.test(value)) return "wrapper";
     return "word";
   },
-  wrap: {
-    close(value) {
-      return {
-        "«": "»",
-        "„": "“",
-        "“": "”",
-        "\"": "\"",
-        "'": "'",
-        "(": ")",
-        "[": "]",
-        "{": "}",
-      }[value];
-    },
-    opening(value) {
-      const text = String(value || "");
-      return (
-        /[\u0022\u0027\u0028\u005B\u007B\u00AB\u201C\u201E]/.test(text) ||
-        api.inline.opening(text)
+  punct: {
+    split(value) {
+      const match = String(value || "").match(
+        /^([»”"')\]]*)([,:;.!?…]*)([\s\S]*)$/u,
       );
+      return { base: match[1] + match[3], mark: match[2] };
+    },
+    join(base, mark) {
+      if (!mark) return base;
+      const closers = base.match(/^[»”"')\]]*/u)[0];
+      return closers + mark + base.slice(closers.length);
+    },
+    carry(between, from, to) {
+      const source = api.punct.split(between[from]);
+      const target = api.punct.split(between[to]);
+      if (!source.mark || target.mark) return;
+      between[to] = api.punct.join(target.base, source.mark);
+      between[from] = source.base;
+    },
+  },
+  wrap: {
+    opening(value) {
+      return api.inline.opening(String(value || ""));
     },
     closing(value) {
-      const text = String(value || "");
-      return (
-        /[\u0022\u0027\u0029\u005D\u007D\u00BB\u201C\u201D]/.test(text) ||
-        api.inline.closing(text)
-      );
+      return api.inline.closing(String(value || ""));
     },
     terminal(value) {
       return /[.!?\u2026]/.test(String(value || ""));
     },
     edge(value) {
-      const text = String(value || "");
-      const match = text.match(
-        /^(\s*[\u0022\u0027\u0029\u005D\u007D\u00BB\u201C\u201D]+)([,:;.!?\u2026]+\s*)$/,
-      );
-      if (match) return { close: match[1], punctuation: match[2] };
-      return api.inline.edge(text);
+      return api.inline.edge(String(value || ""));
     },
     open(value, edge = false) {
       const text = String(value || "").trim();
@@ -137,80 +132,6 @@ export const createMoves = (api) => ({
       const text = String(value || "").trim();
       if (!text) return "";
       return edge ? text : `${text} `;
-    },
-    single(group, value) {
-      if (!group?.word) return group;
-      const openIndex = group.word.start - 1;
-      const closeIndex = group.word.end;
-      const open = value[openIndex] || "";
-      const close = value[closeIndex] || "";
-      if (openIndex < 0 || api.wrap.close(open) !== close) return group;
-      const closeToken = {
-        start: closeIndex,
-        end: closeIndex + 1,
-        text: close,
-        type: "wrapper",
-      };
-      const tokens = [
-        { start: openIndex, end: group.word.start, text: open, type: "wrapper" },
-      ];
-      group.tokens.forEach((token) => {
-        tokens.push(token);
-        if (token === group.word) tokens.push(closeToken);
-      });
-      return {
-        ...group,
-        tokens,
-        absStart: openIndex,
-        absEnd: Math.max(group.absEnd, closeIndex + 1),
-      };
-    },
-    atom(group) {
-      const first = group?.tokens?.[0];
-      const last = group?.tokens?.[group.tokens.length - 1];
-      if (!first || !last || first.type !== "wrapper" || last.type !== "wrapper") {
-        return null;
-      }
-      return api.wrap.close(first.text) === last.text
-        ? { open: first, close: last }
-        : null;
-    },
-    expand(data, selection, step) {
-      if (selection.from !== selection.to) return null;
-      const groups = data.groups.map((group) => ({
-        ...group,
-        tokens: group.tokens.slice(),
-      }));
-      const current = groups[selection.from];
-      const neighborIndex = selection.from + step;
-      const neighbor = groups[neighborIndex];
-      const atom = api.wrap.atom(neighbor);
-      if (!current || !neighbor || !atom) return null;
-      const between = data.between.slice();
-      if (step > 0) {
-        current.tokens = [atom.open, ...current.tokens];
-        current.absStart = atom.open.start;
-        neighbor.tokens = neighbor.tokens.slice(1);
-        neighbor.absStart = neighbor.word.start;
-        between[selection.from] = " ";
-      } else {
-        current.tokens = [...current.tokens, atom.close];
-        current.absEnd = atom.close.end;
-        neighbor.tokens = neighbor.tokens.slice(0, -1);
-        neighbor.absEnd = neighbor.word.end;
-        between[neighborIndex] = " ";
-      }
-      const render = api.render({ ...data, between }, groups);
-      const item = render.ranges.find((range) => range.group === current);
-      if (!item) return null;
-      return {
-        value:
-          data.value.slice(0, data.start) +
-          render.text +
-          data.value.slice(data.end),
-        start: data.start + item.start,
-        end: data.start + item.end,
-      };
     },
     move(data, selection, step, side, join) {
       const between = data.between.slice();
@@ -417,6 +338,11 @@ export const createMoves = (api) => ({
         index += 1;
         continue;
       }
+      const space = source.slice(index).match(/^(?:&nbsp;|&#160;)/i);
+      if (space) {
+        index += space[0].length;
+        continue;
+      }
       const markup = api.inline.markup(source, index);
       if (markup && markup.end <= end) {
         index = markup.end;
@@ -448,7 +374,9 @@ export const createMoves = (api) => ({
         index += 1;
         continue;
       }
-      const match = source.slice(index, end).match(/^[^\s<>«»„“"'()[\]{}]+/u);
+      const match = source
+        .slice(index, end)
+        .match(/^(?:(?!&nbsp;|&#160;)[^\s<>«»„“"'()[\]{}])+/iu);
       if (!match) {
         index += 1;
         continue;
@@ -475,7 +403,7 @@ export const createMoves = (api) => ({
         absEnd: lastToken.end,
       };
     });
-    const wrapped = indexed.map((group) => api.wrap.single(group, data.value));
+    const wrapped = indexed;
     const between = wrapped
       .slice(0, -1)
       .map((group, index) =>
@@ -598,6 +526,7 @@ export const createMoves = (api) => ({
       groups.splice(from, 0, neighbor);
       const joins = between.splice(from, count);
       between.splice(from, 0, joins[joins.length - 1], ...joins.slice(0, -1));
+      if (between[to + 1] !== undefined) api.punct.carry(between, to + 1, from);
       from += 1;
       to += 1;
     }
@@ -606,6 +535,7 @@ export const createMoves = (api) => ({
       groups.splice(to, 0, neighbor);
       const joins = between.splice(from - 1, count);
       between.splice(from - 1, 0, ...joins.slice(1), joins[0]);
+      if (between[to] !== undefined) api.punct.carry(between, to - 1, to);
       from -= 1;
       to -= 1;
     }
@@ -657,11 +587,6 @@ export const createMoves = (api) => ({
     const data = api.moves(value, range);
     const selection = api.pick(data, start, end);
     if (!selection) return false;
-    const expanded = api.wrap.expand(data, selection, step);
-    if (expanded) {
-      api.set(element, expanded.value);
-      return api.doneData(element, expanded);
-    }
     const wrapped = api.wrap.cross(data, selection, step);
     if (wrapped) {
       api.set(element, wrapped.value);
