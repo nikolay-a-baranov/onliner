@@ -7,6 +7,7 @@ COPY assets ./assets
 COPY tools ./tools
 COPY index.html sandbox.html manifest.webmanifest ./
 COPY sandbox ./sandbox
+COPY app ./app
 COPY .github/workflows/build.yml .github/workflows/build.yml
 RUN npm run verify
 ARG ONLINER_BASE_URL=https://futro-s920.jackalope-smoot.ts.net:8443

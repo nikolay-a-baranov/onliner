@@ -1,11 +1,11 @@
 {
   "name": "Onlíner",
   "short_name": "Onlíner",
-  "start_url": ".",
+  "start_url": "app/",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#ff0000",
-  "theme_color": "#ff0000",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
   "icons": [
     {
       "src": "assets/pwa/icon-192.png",

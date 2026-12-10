@@ -119,7 +119,7 @@ class ReleaseSmoke(unittest.TestCase):
         self.root = Path(self.temporary.name) / "repo"
         self.state = Path(self.temporary.name) / "state"
         for directory in (
-            "src", "assets", "tools", "sandbox", ".github/workflows",
+            "src", "assets", "tools", "sandbox", "app", ".github/workflows",
             "local-data/ledger", "local-data/payroll", "local-tools/nb-2027",
             "archive/workspace",
         ):
@@ -138,6 +138,7 @@ class ReleaseSmoke(unittest.TestCase):
             "assets/icon.svg": "<svg/>\n",
             "tools/build.js": "console.log('build');\n",
             "sandbox/app.js": "console.log('sandbox');\n",
+            "app/index.html": "app\n",
             "local-data/ledger/index.json": '{"private":true}\n',
             "local-data/payroll/nb.json": '{"private":true}\n',
             "local-tools/nb-2027/index.html": "private\n",

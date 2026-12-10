@@ -20,6 +20,7 @@ try {
   [
     "index.html",
     "manifest.webmanifest",
+    "app/index.html",
     "legacy.html",
     "sandbox.html",
     "dist/launchpad.js",
@@ -37,6 +38,7 @@ try {
   assert.equal(fs.readFileSync(path.join(target, "index.html"), "utf8"), "index.html");
   assert.equal(fs.readFileSync(path.join(target, "legacy.html"), "utf8"), "legacy.html");
   assert.equal(fs.readFileSync(path.join(target, "manifest.webmanifest"), "utf8"), "manifest.webmanifest");
+  assert.equal(fs.readFileSync(path.join(target, "app/index.html"), "utf8"), "app/index.html");
   assert.equal(fs.existsSync(path.join(target, "dist/legacy/archived.js")), true);
   assert.equal(fs.existsSync(path.join(target, "archive")), false);
   assert.equal(fs.existsSync(path.join(target, "docs")), false);

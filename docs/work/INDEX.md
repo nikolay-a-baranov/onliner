@@ -53,12 +53,13 @@
 | --- | --- | --- | --- |
 | [PLT-001](items/PLT-001-close-code-via-proxy.md) | question | proposed | Закрыть код через прокси: что именно и от кого |
 | [PLT-002](items/PLT-002-collect-stats-via-proxy.md) | question | proposed | Сбор статы через прокси: что именно собираем |
-| [PLT-003](items/PLT-003-pwa-home-screen.md) | idea | proposed | PWA: отдельный домашний экран app/ с плитками из групп Launchpad |
+| [PLT-003](items/PLT-003-pwa-home-screen.md) | idea | in-progress | PWA: отдельный домашний экран app/ с плитками из групп Launchpad |
 | [PLT-004](items/PLT-004-user-mcp-by-roles.md) | idea | proposed | Пользовательский MCP по ролям: вычитка, рерайт новости, анализ нагрузки |
 | [PLT-005](items/PLT-005-pwa-two-origins-decision.md) | question | proposed | PWA на двух origin: приватный (tailnet) и публичный (GitHub Pages) — зафиксировать решение |
 | [PLT-006](items/PLT-006-tailnet-host-in-public-bundle.md) | question | proposed | Хост tailnet в публичном бандле: публиковать или нет |
 | [PLT-007](items/PLT-007-telemetry-analysis-duplicate.md) | debt | proposed | onliner-telemetry-analysis v0.1–v0.4 без SKILL.md: убрать дубль в archive/ |
 | [PLT-008](items/PLT-008-stale-assistant-docs.md) | debt | proposed | Устаревшие docs/assistant-tasks-workflow.md и .chatgpt/README.md |
+| [PLT-009](items/PLT-009-pwa-home-button.md) | feature | accepted | PWA: кнопка возврата на домашний экран на страницах Ledger, Год, Песочница |
 
 ## По типам
 
@@ -78,6 +79,7 @@
 | [LED-002](items/LED-002-reduced-load-and-vacation-model.md) | feature | accepted | Ledger: модель сниженной нагрузки и отпуска |
 | [LPD-001](items/LPD-001-evergreen-tree-emoji-glyph.md) | feature | accepted | Эмоджи: Evergreen Tree \| Глиф: Tree Evergreen |
 | [MED-001](items/MED-001-image-width-change.md) | feature | accepted | Изменение ширины картинки |
+| [PLT-009](items/PLT-009-pwa-home-button.md) | feature | accepted | PWA: кнопка возврата на домашний экран на страницах Ledger, Год, Песочница |
 | [TXT-004](items/TXT-004-eto-after-dash-toggle.md) | feature | accepted | Добавить слово «это» после тире (тоглом) |
 | [TXT-005](items/TXT-005-hyphen-after-prefixes.md) | feature | accepted | Удаление дефиса после приставок (промо, ретро, авто) |
 | [TXT-006](items/TXT-006-comma-after-sentence-openers.md) | feature | accepted | Удаление запятой в начале предложения после сочетаний (Тем не менее, По сюжету) |
@@ -90,7 +92,7 @@
 
 | ID | Тип | Статус | Название |
 | --- | --- | --- | --- |
-| [PLT-003](items/PLT-003-pwa-home-screen.md) | idea | proposed | PWA: отдельный домашний экран app/ с плитками из групп Launchpad |
+| [PLT-003](items/PLT-003-pwa-home-screen.md) | idea | in-progress | PWA: отдельный домашний экран app/ с плитками из групп Launchpad |
 | [PLT-004](items/PLT-004-user-mcp-by-roles.md) | idea | proposed | Пользовательский MCP по ролям: вычитка, рерайт новости, анализ нагрузки |
 
 ### question
@@ -123,7 +125,6 @@
 | [MED-002](items/MED-002-photo-illustrative-note.md) | question | proposed | Фото носит иллюстративный характер: что именно нужно |
 | [PLT-001](items/PLT-001-close-code-via-proxy.md) | question | proposed | Закрыть код через прокси: что именно и от кого |
 | [PLT-002](items/PLT-002-collect-stats-via-proxy.md) | question | proposed | Сбор статы через прокси: что именно собираем |
-| [PLT-003](items/PLT-003-pwa-home-screen.md) | idea | proposed | PWA: отдельный домашний экран app/ с плитками из групп Launchpad |
 | [PLT-004](items/PLT-004-user-mcp-by-roles.md) | idea | proposed | Пользовательский MCP по ролям: вычитка, рерайт новости, анализ нагрузки |
 | [PLT-005](items/PLT-005-pwa-two-origins-decision.md) | question | proposed | PWA на двух origin: приватный (tailnet) и публичный (GitHub Pages) — зафиксировать решение |
 | [PLT-006](items/PLT-006-tailnet-host-in-public-bundle.md) | question | proposed | Хост tailnet в публичном бандле: публиковать или нет |
@@ -139,6 +140,7 @@
 | [LED-002](items/LED-002-reduced-load-and-vacation-model.md) | feature | accepted | Ledger: модель сниженной нагрузки и отпуска |
 | [LPD-001](items/LPD-001-evergreen-tree-emoji-glyph.md) | feature | accepted | Эмоджи: Evergreen Tree \| Глиф: Tree Evergreen |
 | [MED-001](items/MED-001-image-width-change.md) | feature | accepted | Изменение ширины картинки |
+| [PLT-009](items/PLT-009-pwa-home-button.md) | feature | accepted | PWA: кнопка возврата на домашний экран на страницах Ledger, Год, Песочница |
 | [TXT-001](items/TXT-001-spaces-after-span-removal.md) | bug | accepted | Проверить пробелы после удаления &lt;span> (@ЮК) |
 | [TXT-002](items/TXT-002-list-em-enumeration.md) | bug | accepted | list: не отрабатывает на перечислениях в &lt;em> |
 | [TXT-003](items/TXT-003-s-polovinoj-numeral-ending.md) | bug | accepted | Выделение окончания «с половиной» у основного числительного |
@@ -150,3 +152,9 @@
 | [VIS-001](items/VIS-001-visual-mode-layer.md) | feature | accepted | Добавить слой для альтернативного режима «Визуальный» |
 | [VIS-002](items/VIS-002-diagnostics-visual-vs-html.md) | question | accepted | diagnostics: что меняет режим «Визуальный» при тогле с HTML |
 | [VIS-003](items/VIS-003-cms-front-rendering.md) | question | accepted | Как отрисовывается фронт из CMS |
+
+### in-progress
+
+| ID | Тип | Статус | Название |
+| --- | --- | --- | --- |
+| [PLT-003](items/PLT-003-pwa-home-screen.md) | idea | in-progress | PWA: отдельный домашний экран app/ с плитками из групп Launchpad |

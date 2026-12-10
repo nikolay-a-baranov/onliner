@@ -21,6 +21,8 @@ archive/
 
 !sandbox/
 !sandbox/**
+!app/
+!app/**
 !.github/
 !.github/workflows/
 !.github/workflows/build.yml

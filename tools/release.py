@@ -48,7 +48,7 @@ BUILD_FILES = (
     "sandbox.html",
     ".github/workflows/build.yml",
 )
-BUILD_TREES = ("src", "assets", "tools", "sandbox")
+BUILD_TREES = ("src", "assets", "tools", "sandbox", "app")
 PRIVATE_PREFIXES = (
     "archive/",
     "local-data/",
@@ -436,6 +436,7 @@ def web_acceptance():
     for base in (LOCAL_URL, STABLE_URL):
         checks.extend([
             request(base, "/", 200),
+            request(base, "/app/", 200, minimum=100),
             request(base, "/dist/launchpad.js", 200, minimum=100),
             request(base, "/dist/manifest.json", 200, parse_json=True),
             request(base, "/local-data/ledger/index.json", 200, parse_json=True),
