@@ -6,6 +6,7 @@ const run = async () => {
   const { markup } = await import("../src/editor/markup.js");
   const { createShared } = await import("../src/actions/shared.js");
   const { createMarkup } = await import("../src/actions/markup.js");
+  const { createChars } = await import("../src/actions/chars.js");
   const selected = "<em>До <strong>слова</strong> после</em>";
   assert.deepEqual(
     markup.clearEm({
@@ -82,6 +83,29 @@ const run = async () => {
   const api = {};
   Object.assign(api, createShared(api));
   Object.assign(api, createMarkup(api));
+  Object.assign(api, createChars(api));
+  api.editor = { visual: () => false };
+  for (const mode of ["cycle", "italic", "bold"]) {
+    const seen = new Set();
+    let state = { value: "<p>Слово тут</p>", start: 3, end: 12 };
+    for (let step = 0; step < 8; step += 1) {
+      state = api.markup.inlineText(state.value, { ...state, mode });
+      assert.equal(/<(em|strong)>\s*<\1>/.test(state.value), false, state.value);
+      seen.add(state.value);
+    }
+    assert.ok(seen.size <= 4, `${mode}: ${[...seen].join(" | ")}`);
+  }
+  const quoted = "Раз «слово» два";
+  const quotedAt = quoted.indexOf("слово");
+  assert.deepEqual(
+    api.quotedRange(quoted, quotedAt, quotedAt + 5),
+    { start: 4, end: 11, bodyStart: 5, bodyEnd: 10 },
+  );
+  assert.deepEqual(
+    api.quotedRange(quoted, 4, 11),
+    { start: 4, end: 11, bodyStart: 5, bodyEnd: 10 },
+  );
+  assert.equal(api.quotedRange("Раз слово", 4, 9), null);
   const listSource = "<ul><li>First</li><li>Second</li></ul>";
   api.editor = { visual: () => false };
   assert.equal(api.listActive({

@@ -303,6 +303,39 @@ export const createChars = (api) => {
       bodyEnd: start + close,
     };
   },
+  quotedRange(value, start, end) {
+    const range = api.trim(value, start, end);
+    if (range.start === range.end) return null;
+    const pairs = [
+      ["«", "»"],
+      ["„", "“"],
+    ];
+    const outer = pairs.find(
+      ([open, close]) =>
+        value[range.start - 1] === open && value[range.end] === close,
+    );
+    if (outer) {
+      return {
+        start: range.start - outer[0].length,
+        end: range.end + outer[1].length,
+        bodyStart: range.start,
+        bodyEnd: range.end,
+      };
+    }
+    const inner = pairs.find(
+      ([open, close]) =>
+        range.end - range.start >= open.length + close.length &&
+        value[range.start] === open &&
+        value[range.end - 1] === close,
+    );
+    if (!inner) return null;
+    return {
+      start: range.start,
+      end: range.end,
+      bodyStart: range.start + inner[0].length,
+      bodyEnd: range.end - inner[1].length,
+    };
+  },
   quote(element) {
     api.punctCycleClear(element);
     const start = element.selectionStart;
@@ -317,6 +350,17 @@ export const createChars = (api) => {
           value.slice(0, data.start) + body + value.slice(data.end),
         );
         return api.done(element, data.start, data.start + body.length);
+      }
+    }
+    if (start !== end) {
+      const wrapped = api.quotedRange(value, start, end);
+      if (wrapped) {
+        const body = value.slice(wrapped.bodyStart, wrapped.bodyEnd);
+        api.set(
+          element,
+          value.slice(0, wrapped.start) + body + value.slice(wrapped.end),
+        );
+        return api.done(element, wrapped.start, wrapped.start + body.length);
       }
     }
     const range = api.item(value, start, end);

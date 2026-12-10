@@ -1444,7 +1444,9 @@ export const createMarkup = (api) => ({
             Math.max(start, item.openEnd),
             Math.min(end, match.index),
           );
-          if (range.start < range.end) ranges.push(range);
+          if (range.start < range.end) {
+            ranges.push(api.markup.inlineExpand(source, range.start, range.end));
+          }
           continue;
         }
         stack.push({
