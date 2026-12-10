@@ -126,6 +126,15 @@ const schema = {
       });
     },
   },
+  "before-after": {
+    visit(data, fn) {
+      ["before", "after"].forEach((side) => {
+        if (typeof data?.[side]?.caption === "string") {
+          data[side].caption = fn(data[side].caption, { encoded: false });
+        }
+      });
+    },
+  },
 };
 const map = (string, fn) =>
   Object.entries(schema).reduce(

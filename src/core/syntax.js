@@ -33,7 +33,7 @@ const syntax = {
   },
   shortcode: {
     groups: {
-      image: ["onliner-gallery"],
+      image: ["onliner-gallery", "before-after"],
       social: ["instagram", "threads", "telegram", "tiktok", "tweet"],
       widget: ["onliner-catalog"],
     },

@@ -2,6 +2,12 @@ const assert = require("node:assert/strict");
 
 globalThis.location = { hostname: "www.onliner.by" };
 globalThis.document = {
+  querySelector() {
+    return null;
+  },
+  querySelectorAll() {
+    return [];
+  },
   createElement() {
     let html = "";
     return {
@@ -130,6 +136,26 @@ const rows = (value) =>
   ].forEach((source) => {
     assert.equal(normalize(source), source, source);
   });
+  const { rich } = await import("../src/pipe/content.js");
+  const { syntax } = await import("../src/core/syntax.js");
+  const beforeAfter = (before, after) =>
+    `[before-after]${JSON.stringify({
+      before: { src: "https://content.onliner.by/news/1200x5616/a.jpg", caption: before },
+      after: { src: "https://content.onliner.by/news/1200x5616/b.jpg", caption: after },
+    })}[/before-after]`;
+  const processed = rich(
+    beforeAfter("Цена сырого картофеля в овощном отделе...", "...и готового в кулинарии"),
+  );
+  assert.ok(processed.startsWith("[before-after]"), processed);
+  const body = processed.match(/\[before-after\]([\s\S]*?)\[\/before-after\]/)[1];
+  const data = JSON.parse(body);
+  assert.equal(data.before.caption, "Цена сырого картофеля в овощном отделе…");
+  assert.equal(data.after.caption, "…и готового в кулинарии");
+  assert.equal(data.before.src, "https://content.onliner.by/news/1200x5616/a.jpg");
+  assert.equal(data.after.src, "https://content.onliner.by/news/1200x5616/b.jpg");
+  assert.equal(rich(processed), processed, "before-after idempotent");
+  assert.equal(syntax.shortcode.classify("before-after"), syntax.shortcode.classify("onliner-gallery"));
+  assert.equal(syntax.shortcode.classify("before-after"), syntax.tag.classify("img"));
   console.log("markup table structure smoke: ok");
 })().catch((error) => {
   console.error(error);
