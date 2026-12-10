@@ -1,0 +1,36 @@
+{
+  "schema": "onliner.prompt-index/v1",
+  "note": "Единый реестр промптов, правил, лимитов и справочников. Роли — черновик (onliner-mcp-roles), утверждённого реестра ролей ещё нет. Справочники editorial/* физически остаются на месте: они входят в сборку (tools/build.js, tools/dev.js).",
+  "items": [
+    { "id": "editorial.audit", "kind": "task", "file": "tasks/audit.md", "revision": "1", "roles": ["proofreader"] },
+    { "id": "editorial.slug", "kind": "task", "file": "tasks/slug.md", "revision": "1", "roles": ["proofreader", "journalist"] },
+    { "id": "editorial.excerpt", "kind": "task", "file": "tasks/excerpt.md", "revision": "1", "roles": ["proofreader", "journalist"] },
+    { "id": "editorial.edits", "kind": "task", "file": "tasks/edits.md", "revision": "1", "roles": ["proofreader"] },
+
+    { "id": "rule.slug", "kind": "rule", "file": "rules/slug.md" },
+    { "id": "rule.excerpt", "kind": "rule", "file": "rules/excerpt.md" },
+    { "id": "rule.punctuation", "kind": "rule", "file": "rules/punctuation.md", "status": "draft" },
+
+    { "id": "spec.limits", "kind": "spec", "file": "specs/limits.json" },
+    { "id": "spec.audit", "kind": "spec", "file": "specs/audit.json" },
+
+    { "id": "ref.index", "kind": "reference", "file": "../editorial/sources/index.md", "roles": ["journalist", "proofreader"] },
+    { "id": "ref.taxonomy", "kind": "reference", "file": "../editorial/sources/taxonomy.md", "roles": ["journalist", "proofreader"] },
+    { "id": "ref.payload", "kind": "reference", "file": "../editorial/sources/payload.md", "roles": ["journalist"] },
+    { "id": "ref.editorial", "kind": "reference", "file": "../editorial/sources/editorial.md", "roles": ["journalist"] },
+    { "id": "ref.source", "kind": "reference", "file": "../editorial/sources/source.md", "roles": ["journalist"] },
+    { "id": "ref.verification", "kind": "reference", "file": "../editorial/sources/verification.md", "roles": ["proofreader", "journalist"] },
+    { "id": "ref.rewrite", "kind": "reference", "file": "../editorial/sources/rewrite.md", "roles": ["journalist"] },
+    { "id": "ref.titles", "kind": "reference", "file": "../editorial/sources/titles.md", "roles": ["journalist"] },
+    { "id": "ref.photos", "kind": "reference", "file": "../editorial/sources/photos.md", "roles": ["journalist"] },
+    { "id": "ref.output", "kind": "reference", "file": "../editorial/sources/output.md", "roles": ["journalist"] },
+    { "id": "ref.checklist", "kind": "reference", "file": "../editorial/sources/checklist.md", "roles": ["proofreader"] },
+
+    { "id": "ref.project", "kind": "reference", "file": "../editorial/project.md", "roles": ["service"] },
+    { "id": "ref.prompt", "kind": "reference", "file": "../editorial/prompt.md", "roles": ["service"] },
+    { "id": "ref.workflow", "kind": "reference", "file": "../editorial/workflow.md", "roles": ["service"] },
+    { "id": "ref.setup", "kind": "reference", "file": "../editorial/setup.md", "roles": ["service"] },
+    { "id": "ref.roadmap", "kind": "reference", "file": "../editorial/roadmap.md", "roles": ["service"] },
+    { "id": "ref.update", "kind": "reference", "file": "../editorial/update.md", "roles": ["service"] }
+  ]
+}

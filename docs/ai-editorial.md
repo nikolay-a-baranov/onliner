@@ -406,7 +406,7 @@ TaskContext
 
 - актуальное WordPress/TinyMCE content читается через существующий `cms.editor.syncToTextarea()` path;
 - provider/runtime requests уже имеют owner в `src/core/llm.js`;
-- текущие provider-neutral контракты `audit`, `slug` и `excerpt` имеют owner в `src/prompts/editorial.js`;
+- текущие provider-neutral контракты `audit`, `slug` и `excerpt` имеют owner в `src/prompts/editorial.js` (сборка, разбор ответа); формулировки лежат в `prompts/` и попадают в бандл через `src/prompts/generated/prompts.js`;
 - reusable content normalization уже есть в `src/pipe/*`;
 - reactive-safe field writes уже есть в `src/core/dom.js`;
 - post-edit apply behavior принадлежит существующему admin/post action layer;
@@ -505,7 +505,7 @@ specs/
 schemas/
 ```
 
-Физическое размещение определяется после первых реальных implementations.
+Физическое размещение зафиксировано в `docs/decisions/AD-010-prompt-source-layout.md`: корневая папка `prompts/` (`tasks/`, `rules/`, `specs/`, реестр `index.json`); `schemas/` и перенос `editorial/` в `references/` пока не сделаны.
 
 `src/ai/` пока не является утвержденной subsystem boundary.
 
