@@ -200,6 +200,23 @@ const rows = (value) =>
     assert.ok(!/<\/em> \(/.test(result), result);
     assert.equal(cleanRich(result), result, `idempotent: ${source}`);
   });
+  [
+    ["<p>\u041e\u043d \u0441\u043a\u0430\u0437\u0430\u043b <strong> </strong>\u0441\u043b\u043e\u0432\u043e.</p>", "\u041e\u043d \u0441\u043a\u0430\u0437\u0430\u043b \u0441\u043b\u043e\u0432\u043e."],
+    ["<p>\u041e\u043d <strong> </strong> \u0441\u043a\u0430\u0437\u0430\u043b.</p>", "\u041e\u043d \u0441\u043a\u0430\u0437\u0430\u043b."],
+    ["<p>10 000 \u0440\u0443\u0431.<span> </span>\u0442\u0443\u0442</p>", "10 000 \u0440\u0443\u0431\u043b\u0435\u0439 \u0442\u0443\u0442"],
+  ].forEach(([source, expected]) => {
+    const result = cleanRich(source);
+    assert.equal(result.replace(/\u00A0/g, " "), expected, source);
+    assert.equal(cleanRich(result), result, `idempotent: ${source}`);
+  });
+  assert.ok(
+    cleanRich('<p><a href="https://a.by/x  y">\u0441\u0441\u044b\u043b\u043a\u0430</a></p>').includes("x  y"),
+    "tag attributes keep their spaces",
+  );
+  assert.ok(
+    /<ul>\n\t<li>/.test(cleanRich("<ul>\n<li>\u041e\u0434\u0438\u043d</li>\n</ul>")),
+    "list indentation kept",
+  );
   console.log("markup table structure smoke: ok");
 })().catch((error) => {
   console.error(error);

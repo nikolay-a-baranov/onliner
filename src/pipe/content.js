@@ -146,6 +146,16 @@ const helper = {
         .replace(lineStart, "$1$2")
         .replace(lineEnd, "$1");
     },
+    spaces(string) {
+      return String(string || "").replace(
+        /(<[^>]*>)|[ \u00A0]{2,}/g,
+        (run, tag, offset, source) => {
+          if (tag) return tag;
+          if (offset === 0 || source[offset - 1] === "\n") return run;
+          return run.includes("\u00A0") ? "\u00A0" : " ";
+        },
+      );
+    },
     normalize(string) {
       const protectedText = helper.block.shortcode.protect(string);
       return protectedText.restore(
@@ -172,6 +182,7 @@ const helper = {
             .replace(/(<img\b[^>]*>)\n+(<\/a>)/gi, "$1$2"),
         helper.compact.run,
         helper.block.edges,
+        helper.block.spaces,
         (value) => value.replace(/\n{3,}/g, "\n\n"),
         ),
       );
