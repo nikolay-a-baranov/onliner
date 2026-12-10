@@ -53,8 +53,14 @@ const build = {
     ledgerYearTemplate() {
       return path.join(build.path.ledgerDir(), "year.html");
     },
+    ledgerAnalytics() {
+      return path.join(build.path.ledgerDir(), "analytics.css");
+    },
     ledgerGroup() {
       return path.join(build.path.ledgerDir(), "group.js");
+    },
+    ledgerYear() {
+      return path.join(build.path.ledgerDir(), "year.js");
     },
     ledgerPayroll() {
       return path.join(build.path.ledgerDir(), "payroll.js");
@@ -780,10 +786,17 @@ ${build.primary(launchpad)}
     modules() {
       return build.registry.bundle(build.path.ledgerModules());
     },
+    year() {
+      return build.registry.bundle(build.path.ledgerYear());
+    },
+    analytics() {
+      return build.read(build.path.ledgerAnalytics()).trim();
+    },
     html() {
       return build
         .read(build.path.ledgerTemplate())
         .replace("/* __SURFACE_DESIGN_TOKENS__ */", build.ledger.tokens())
+        .replace("/* __LEDGER_ANALYTICS_CSS__ */", () => build.ledger.analytics())
         .replace("/* __LEDGER_GROUP_MODULE__ */", () => build.ledger.modules())
         .replaceAll("../../assets/", "../assets/");
     },
@@ -791,7 +804,8 @@ ${build.primary(launchpad)}
       return build
         .read(build.path.ledgerYearTemplate())
         .replace("/* __SURFACE_DESIGN_TOKENS__ */", build.ledger.tokens())
-        .replace("/* __LEDGER_GROUP_MODULE__ */", () => build.ledger.group());
+        .replace("/* __LEDGER_ANALYTICS_CSS__ */", () => build.ledger.analytics())
+        .replace("/* __LEDGER_YEAR_MODULE__ */", () => build.ledger.year());
     },
     build() {
       build.write(build.path.ledgerHtml(), build.ledger.html());

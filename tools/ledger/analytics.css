@@ -1,0 +1,33 @@
+/* Общие примитивы аналитики Ledger: подключаются и в месяц, и в год. */
+.analytics-surface { font-size: 14px; font-weight: 400; }
+.raw-surface { min-width: 0; padding: var(--surface-analytics-panel-padding); border: 1px solid var(--surface-analytics-divider); border-radius: var(--surface-analytics-panel-radius); background: var(--surface-analytics-panel-background); }
+.raw-filter-head { min-height: 24px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 0 2px 9px; }
+.raw-filter-title { min-height: 24px; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+.raw-filter-title-action { position: relative; min-width: 46px; min-height: 24px; padding: 0; border: 0; border-radius: 0; color: inherit; background: transparent; box-shadow: none; font-size: inherit; }
+.raw-filter-title-action:hover, .raw-filter-title-action:focus-visible { border-color: transparent; background: transparent; box-shadow: none; transform: none; }
+.raw-filter-title-action[data-active="true"] { border-color: transparent; background: transparent; box-shadow: none; }
+.raw-filter-title-action span, .raw-filter-title-action img { transition: opacity var(--surface-toolbar-icon-motion-duration) var(--surface-toolbar-icon-motion-easing); }
+.raw-filter-title-action img { position: absolute; left: 0; top: 50%; width: 16px; height: 16px; filter: invert(1); opacity: 0; transform: translateY(-50%); }
+.raw-filter-title-action:hover span, .raw-filter-title-action:focus-visible span { opacity: 0; }
+.raw-filter-title-action:hover img, .raw-filter-title-action:focus-visible img { opacity: .78; }
+.raw-filter-list { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.raw-filter-group, .raw-filter-clusters { animation: none; transition: none; }
+.raw-filter-clusters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.raw-filter-cluster { max-width: 100%; min-width: 0; display: flex; align-items: center; gap: 4px; flex: 0 1 auto; flex-wrap: wrap; padding: 2px 4px; border: 1px solid var(--surface-analytics-cluster-border); border-radius: 999px; background: var(--surface-analytics-cluster-background); }
+.raw-control { min-height: var(--surface-analytics-control-height); border: 0; background: transparent; box-shadow: none; }
+.raw-control:hover, .raw-control:focus-visible { border-color: transparent; background: transparent; box-shadow: none; }
+.raw-filter-button { padding: 4px 5px; background: transparent; }
+.raw-filter-button[data-compact="true"] { gap: 0; }
+.raw-filter-button[data-active="true"] { border-color: transparent; background: transparent; color: var(--soft); }
+.raw-filter-button .emoji-icon { width: 22px; height: 22px; }
+.raw-filter-name { font-size: 14px; }
+.raw-filter-separator { color: var(--muted); font-size: 14px; }
+.raw-filter-count { color: var(--soft); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.raw-filter-button[data-active="true"] .raw-filter-count { color: var(--soft); }
+.metric-switch { display: inline-flex; align-items: center; gap: 4px; }
+.metric-switch button { min-height: 34px; padding: 0 12px; border-color: transparent; background: transparent; color: var(--muted); }
+.metric-switch button[data-active="true"] { color: var(--text); text-shadow: var(--surface-selection-glow-text-shadow); }
+@media (max-width: 620px) {
+  .raw-filter-clusters { flex-direction: column; align-items: stretch; gap: 6px; }
+  .raw-filter-cluster { width: 100%; padding: 4px 6px; border-radius: 14px; }
+}
