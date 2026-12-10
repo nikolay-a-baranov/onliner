@@ -85,14 +85,6 @@ const run = async () => {
   assert.ok(actual.prompt.slug.endsWith(expected.input.text));
   assert.ok(actual.prompt.audit_default.includes("{{limit}}"));
 
-  // The punctuation rule stays off by default and inserts only its own lines when enabled.
-  const base = editorialPrompt.audit.build(expected.input.text);
-  const withPunctuation = editorialPrompt.audit.build(expected.input.text, { punctuation: true });
-  assert.notEqual(withPunctuation, base);
-  const lines = prompts.collect().rules.punctuation_extra;
-  assert.ok(lines.length > 0);
-  assert.equal(withPunctuation.split("\n\n").filter((line) => !lines.includes(line)).join("\n\n"), base);
-
   console.log("prompts-smoke: ok");
 };
 

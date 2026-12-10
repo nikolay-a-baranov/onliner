@@ -35,11 +35,6 @@ const rules = {
       return fill(library.rules.excerpt, { limit });
     },
   },
-  punctuation: {
-    lines() {
-      return [...library.rules.punctuation_extra];
-    },
-  },
   categories(names = library.specs.audit.categories) {
     return names.flatMap((name) => library.rules[name] || []);
   },
@@ -111,13 +106,11 @@ const editorialPrompt = {
     build(value, options = {}) {
       const slug = options.slug !== false;
       const excerpt = options.excerpt !== false;
-      const punctuation = options.punctuation ?? library.specs.audit.punctuation;
       const excerptLimit = Number(options.excerptLimit) || limits.limit;
       const task = library.tasks.audit;
       return [
         ...task.intro,
         ...rules.categories(),
-        ...(punctuation ? rules.punctuation.lines() : []),
         ...task.forbidden,
         ...(slug ? rules.slug.lines() : task.skip_slug),
         ...(excerpt ? rules.excerpt.lines(excerptLimit) : task.skip_excerpt),

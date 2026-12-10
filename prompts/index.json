@@ -2,7 +2,7 @@
   "schema": "onliner.prompt-index/v1",
   "note": "Единый реестр промптов, правил, лимитов и справочников. Роли — черновик (onliner-mcp-roles), утверждённого реестра ролей ещё нет. Справочники editorial/* физически остаются на месте: они входят в сборку (tools/build.js, tools/dev.js).",
   "items": [
-    { "id": "editorial.audit", "kind": "task", "file": "tasks/audit.md", "revision": "2", "roles": ["proofreader"] },
+    { "id": "editorial.audit", "kind": "task", "file": "tasks/audit.md", "revision": "3", "roles": ["proofreader"] },
     { "id": "editorial.slug", "kind": "task", "file": "tasks/slug.md", "revision": "1", "roles": ["proofreader", "journalist"] },
     { "id": "editorial.excerpt", "kind": "task", "file": "tasks/excerpt.md", "revision": "1", "roles": ["proofreader", "journalist"] },
     { "id": "editorial.edits", "kind": "task", "file": "tasks/edits.md", "revision": "1", "roles": ["proofreader"] },
@@ -13,7 +13,6 @@
     { "id": "rule.grammar", "kind": "rule", "file": "rules/grammar.md", "category": "grammar" },
     { "id": "rule.repeat", "kind": "rule", "file": "rules/repeat.md", "category": "repeat" },
     { "id": "rule.punctuation", "kind": "rule", "file": "rules/punctuation.md", "category": "punctuation" },
-    { "id": "rule.punctuation_extra", "kind": "rule", "file": "rules/punctuation_extra.md", "status": "draft" },
 
     { "id": "spec.limits", "kind": "spec", "file": "specs/limits.json" },
     { "id": "spec.audit", "kind": "spec", "file": "specs/audit.json" },
