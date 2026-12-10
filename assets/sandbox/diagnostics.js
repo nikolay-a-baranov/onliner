@@ -1,9 +1,11 @@
 import { comparison } from "../../src/core/comparison.js";
 import { field as domField } from "../../src/core/dom.js";
 import { icon } from "../../src/core/surface/icon.js";
+import { keypad } from "../../src/core/surface/keypad.js";
 import { toolbar } from "../../src/core/surface/toolbar.js";
 import { ui } from "../../src/core/surface/ui.js";
 import { commands } from "../../src/runtime/commands.js";
+import { keypad as keypadLayout } from "../../src/runtime/keypad.js";
 import { markup as contentMarkup } from "../../src/pipe/markup.js";
 
 (() => {
@@ -219,6 +221,33 @@ import { markup as contentMarkup } from "../../src/pipe/markup.js";
         };
         tick();
       });
+    },
+  };
+  const pad = {
+    control: null,
+    run(id) {
+      try {
+        const done = runtime.run(id);
+        runtime.launcher()?.render?.();
+        return done;
+      } catch (error) {
+        return false;
+      }
+    },
+    create() {
+      return keypad.create({
+        groups: keypadLayout.groups(),
+        run: pad.run,
+        fields: () => field.element(),
+        theme: () => node.get("sandbox-page")?.dataset.theme || "light",
+      });
+    },
+    toggle() {
+      pad.control = pad.control || pad.create();
+      pad.control.toggle();
+      node
+        .get("sandbox-keypad")
+        ?.setAttribute("aria-pressed", String(pad.control.isOpen()));
     },
   };
   const surface = {
@@ -471,7 +500,13 @@ import { markup as contentMarkup } from "../../src/pipe/markup.js";
             classes: "sandbox-demo-button",
             action: overlayCommand.id,
             attrs: ` id="sandbox-overlay-demo" type="button" data-command="${overlayCommand.id}" aria-label="${ui.controls.escape(overlayCommand.title)}"`,
-          }),
+          }) +
+            ui.controls.button({
+              content: `${ui.controls.glyph("Spacebar")}<span class="button-text">Клавиатура</span>`,
+              title: "Клавиатура вычитки",
+              classes: "sandbox-demo-button",
+              attrs: ' id="sandbox-keypad" type="button" aria-label="Клавиатура вычитки" aria-pressed="false"',
+            }),
           {
             classes: "sandbox-group sandbox-command-group",
             role: "actions",
@@ -871,6 +906,7 @@ import { markup as contentMarkup } from "../../src/pipe/markup.js";
       node.get("sandbox-reader")?.addEventListener("click", controls.reader);
       node.get("sandbox-strip")?.addEventListener("click", controls.command);
       node.get("sandbox-overlay-demo")?.addEventListener("click", controls.command);
+      node.get("sandbox-keypad")?.addEventListener("click", pad.toggle);
       node.get("sandbox-strip-preview")?.addEventListener("click", () => strip.setMode("preview"));
       node.get("sandbox-strip-raw")?.addEventListener("click", () => strip.setMode("raw"));
       node.get("sandbox-diff-order")?.addEventListener("click", view.swap);
