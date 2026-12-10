@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted on 2026-10-19.
+Accepted on 2026-10-19. Backlog ownership amended by
+[AD-008](AD-008-work-register.md): the actionable register is `docs/work/`.
 
 ## Context
 

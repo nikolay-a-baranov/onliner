@@ -24,7 +24,7 @@ unverified schema, or claim productivity gains that were not measured.
 | Audit mapping, filters, review and decision IDs | `src/actions/audit.js` | Generated, filtered and presented suggestions; accepted/dismissed/customized decisions and undo telemetry |
 | Prompt observations and curated regression cases | `docs/decisions/AD-002-audit-evaluation-observations.md`, `evals/README.md`, `evals/editorial/README.md`, `evals/run.js` | Raw observations stay in ignored `.eval/`; reviewed, redacted cases belong in `evals/editorial/`; interaction is not ground truth |
 | Activity contract and limitations | `docs/telemetry-activity.md`, `tools/telemetry-foundations-smoke.js` | Coverage, privacy limits, grouping, persistence and current structural checks |
-| Repository task and change records | `AGENTS.md`, `docs/JAVASCRIPT.md`, `docs/decisions/AD-004-planning-and-change-records.md` | `TODO.md` is the backlog; plans, decisions, notes and changelog have distinct owners; `.chatgpt/` is temporary task history |
+| Repository task and change records | `AGENTS.md`, `docs/JAVASCRIPT.md`, `docs/decisions/AD-004-planning-and-change-records.md` | `docs/work/` is the work register; plans, decisions, notes and changelog have distinct owners; `.chatgpt/` is temporary task history |
 | Analysis skill and report contract | `.agents/skills/onliner-proofreading-analysis/SKILL.md` | Discoverable repository skill containing methodology v0.4 and the backward-compatible report contract |
 
 No standalone authoritative house-style file or committed comprehensive Cleanup
@@ -50,7 +50,7 @@ manual checks, while curated Audit behavior belongs in `evals/editorial/`.
    after verifying the cause and desired behavior and only when the brief's
    low-risk/testable gate passes. Otherwise it makes no behavior change.
    Rejected or deferred dispositions remain in the external review record.
-5. Use `TODO.md` or `docs/plans/` for separately approved backlog, risky or
+5. Use `docs/work/` or `docs/plans/` for separately approved backlog, risky or
    multi-session work, and `docs/decisions/` only for durable architectural
    choices. Do not duplicate a bounded submitted brief in another registry.
    Finding IDs continue through the paired response, tests, commit/version,

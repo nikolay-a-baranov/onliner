@@ -85,7 +85,7 @@ Source of truth:
 
 Planning and history:
 
-- root `TODO.md` is the canonical actionable backlog
+- `docs/work/` is the canonical register of actionable work (root `TODO.md` is only a pointer)
 - `docs/plans/` contains living execution plans for multi-session or risky work
 - `docs/decisions/` records durable choices and their rationale
 - `CHANGELOG.md` summarizes meaningful delivered and repository-workflow changes

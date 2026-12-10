@@ -40,6 +40,7 @@
     "test:surface-controls": "node tools/surface-controls-smoke.js",
     "test:qa": "node tools/check.js",
     "test:telemetry-foundations": "node tools/telemetry-foundations-smoke.js",
+    "test:work": "node tools/work-smoke.js",
     "secrets:apply": "node tools/secrets.js",
     "fluent:sync": "node tools/fluent.js sync",
     "fluent:check": "node tools/fluent.js check",

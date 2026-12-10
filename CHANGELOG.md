@@ -10,6 +10,8 @@
 
 ## Unreleased
 
+- Реестр работы переехал из корневого `TODO.md` в `docs/work/`: одна запись на файл, поля области, типа и статуса, сгенерированный `docs/work/INDEX.md` и проверка `node tools/work.js check` (`npm run test:work`). Открытые пункты прежнего списка перенесены, идеи и вопросы получили статус `proposed`; решение зафиксировано в AD-008.
+
 - Приватная история и вспомогательные материалы сведены под исключённую из Git границу `archive/` с раздельными `workspace`, `references` и `legacy`. Legacy serve, GitHub Pages, Docker и dev теперь получают единый build-owned public artifact; release snapshots явно исключают архив, а месячное архивирование пишет в `archive/workspace/`.
 
 - Для S920 добавлен двухфазный Docker release lifecycle: bounded snapshot dirty working tree, проверенный image receipt, отдельные apply/rollback, блокировка, recovery journal, восстановление прежней конфигурации и проверки stable/private paths/dev independence. Runtime receipts остаются вне Git; prepare сам по себе ничего не активирует.

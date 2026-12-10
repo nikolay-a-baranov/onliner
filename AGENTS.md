@@ -52,7 +52,7 @@ Apply `docs/JAVASCRIPT.md` to:
    - assemble one exported module object at the bottom (for example `const cms = { ... }`)
    - prefer importing that module object (`import { cms } ...`) and using namespaced access (`cms.editor.html()`), instead of importing many named fragments from the same file
 9. In launchpad/runtime feed config, context/role entries should declare command availability, while command-to-group attribution should live in a separate shared mapping. Do not hardcode role-specific visual groups directly inside scenario context lists unless there is no reusable group mapping.
-10. When implementing an item from `TODO.md`, mark that exact item as done by changing `[]` to `[+]`.
+10. When implementing an item from `docs/work/items/`, set its `status` to `done` in the same change and run `node tools/work.js` to refresh `docs/work/INDEX.md`.
 11. For any UI built with `ui.shell.group` / `ui.shell.shell`, never theme/sync groups individually. Always sync the parent panel once via `ui.surface.sync(panel, { layout, theme, surface: "toolbar" })` and set panel-level layout context (`data-toolbar-flow`, `data-dock`, `data-dock-target`) so shared rail/group CSS works consistently across launcher, reader popups, and other panels.
 12. `toolbar.appearance.sync(...)` is considered a legacy compatibility path. For new code and refactors, prefer `ui.surface.sync(...)` as the neutral design-system entrypoint.
 13. All toolbar/group icons must be rendered through `src/core/surface/icon.js` primitives (`icon.emoji`, `icon.logo`, `icon.theme`, etc.). Do not insert raw emoji/text icons directly in UI markup. For a new Fluent glyph, choose the icon name from `@fluentui/svg-icons`, reference that name in command/UI metadata, then run `node tools/fluent.js sync` and verify with `node tools/fluent.js check` so the SVG is vendored into `assets/icons/fluent`. For a new non-Fluent icon, add/cover it in the icon scope mapping first so rendering is consistent by default.
@@ -64,8 +64,11 @@ Apply `docs/JAVASCRIPT.md` to:
 
 ## Planning and Change Records
 
-- `TODO.md` is the only canonical actionable backlog. Files under `docs/notes/`
-  are reference material and must not be treated as approved work.
+- `docs/work/` is the only canonical register of actionable work: one record per
+  file in `docs/work/items/`, views in generated `docs/work/INDEX.md`, rules in
+  `docs/work/README.md`, decision in `docs/decisions/AD-008-work-register.md`.
+  `TODO.md` is only a pointer. Files under `docs/notes/` are reference material
+  and must not be treated as approved work.
 - Create a living plan under `docs/plans/` only for work that is expected to span
   multiple sessions, crosses several subsystems, carries meaningful migration or
   recovery risk, or is explicitly requested as planned work. Follow
