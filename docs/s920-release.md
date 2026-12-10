@@ -107,3 +107,31 @@ Release snapshot по-прежнему содержит только сущес�
 inputs и не является вторым publish artifact. `archive/` отклоняется явно и
 проверяется изолированным release smoke. Это изменение не активирует release,
 не пересоздаёт stable/dev и не меняет Tailscale.
+
+## Dev как user-service
+
+Dev запускается сервисом `onliner-dev` (systemd `--user`, linger включён), а не
+руками в терминале. Unit хранится в `deploy/systemd/onliner-dev.service` и
+ставится копированием:
+
+```bash
+cp deploy/systemd/onliner-dev.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now onliner-dev
+```
+
+Управление:
+
+```bash
+systemctl --user status onliner-dev
+systemctl --user restart onliner-dev
+systemctl --user stop onliner-dev
+journalctl --user -u onliner-dev -n 100 -f
+```
+
+Сервис запускает `node tools/dev.js` напрямую, чтобы SIGTERM дошёл до
+контейнера `onliner-dev` (`--rm`). `docker rm -f onliner-dev` до старта и после
+остановки убирает остатки после жёсткого убийства, поэтому второй запуск не
+упирается в занятое имя и порт 5174. При падении сборки сервис перезапускается
+каждые 15 секунд; причина видна в `journalctl`. Не запускайте `npm run dev`
+вручную, пока сервис активен. Stable `onliner` (:8443) этот сервис не трогает.

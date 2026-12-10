@@ -1,0 +1,17 @@
+[Unit]
+Description=onliner dev (Docker onliner-dev, 127.0.0.1:5174 -> Tailscale :8444)
+
+[Service]
+Type=simple
+WorkingDirectory=/home/klanbarana/projects/onliner
+ExecStartPre=-/usr/bin/docker rm -f onliner-dev
+ExecStart=/usr/bin/node tools/dev.js
+ExecStopPost=-/usr/bin/docker rm -f onliner-dev
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=15
+StartLimitIntervalSec=0
+
+[Install]
+WantedBy=default.target
