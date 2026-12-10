@@ -183,6 +183,23 @@ const rows = (value) =>
     );
     assert.ok(/сказал|Вложенный/.test(result), result);
   });
+  const cleanRich = (source) => rich(source).split("<!--more-->")[0].trim();
+  const noteCases = [
+    [
+      "<em>\u2014 \u041c\u043d\u0435 \u0431\u044b\u043b\u043e 19 \u043b\u0435\u0442 (\u0430 \u0412\u0438\u043a\u0442\u043e\u0440\u0443 33 \u2014 \u041f\u0440\u0438\u043c. Onl\u00EDner). \u041e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u044f \u043d\u0430\u0447\u0430\u043b\u0438\u0441\u044c.</em>",
+      "\u043b\u0435\u0442 </em>(",
+    ],
+    [
+      "<em>\u2014 \u041f\u0440\u0438\u0432\u0435\u0442, (\u043c\u0438\u0440 \u2014 \u041f\u0440\u0438\u043c. Onl\u00EDner) \u043f\u043e\u043a\u0430.</em>",
+      "\u041f\u0440\u0438\u0432\u0435\u0442, </em>(",
+    ],
+  ];
+  noteCases.forEach(([source, fragment]) => {
+    const result = cleanRich(source);
+    assert.ok(result.includes(fragment), result);
+    assert.ok(!/<\/em> \(/.test(result), result);
+    assert.equal(cleanRich(result), result, `idempotent: ${source}`);
+  });
   console.log("markup table structure smoke: ok");
 })().catch((error) => {
   console.error(error);

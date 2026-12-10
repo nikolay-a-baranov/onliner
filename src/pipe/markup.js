@@ -1293,7 +1293,7 @@ export const markup = {
             (_, before, body, after) => {
               const left = String(before || "").replace(/\s+$/u, "");
               const right = String(after || "").replace(/^\s+/u, " ");
-              return `<em>${left}</em>${note.build(body)}<em>${right}</em>`;
+              return `<em>${left} </em>${note.build(body)}<em>${right}</em>`;
             },
           );
         },
@@ -1326,10 +1326,10 @@ export const markup = {
           /(<\/(?:em|strong)>)[ ]+\(([^()]*?\u2014 Прим\. Onlíner)\)/giu,
           "$1($2)",
         )
-        .replace(/(<\/(?:em|strong)>)\(/gi, "$1 (")
+        .replace(/(<\/(?:em|strong)>)\((?![^()]*\u2014 Прим\. Onlíner\))/giu, "$1 (")
         .replace(/([^\u00A0])\u0020{2,}\(/g, "$1 (")
         .replace(
-          /([,:;.!?\u2026])[\u0020\u0009\u00A0]+(<\/(?:strong|em|span)>)/gi,
+          /([,:;.!?\u2026])[\u0020\u0009\u00A0]+(<\/(?:strong|em|span)>)(?!\([^()]*\u2014 Прим\. Onlíner\))/giu,
           "$1$2",
         )
         .replace(/(<\/(?:strong|em|span)>)([,:;.!?\u2026])/gi, "$2$1")
