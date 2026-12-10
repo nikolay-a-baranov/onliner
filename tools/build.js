@@ -737,6 +737,7 @@ ${build.primary(launchpad)}
         build.path.editorialDir(),
         build.path.storefrontDir(),
         build.path.ledgerDir(),
+        path.join(build.root, "tools", "keypad"),
         build.path.userscriptDir(),
       ];
     },
@@ -795,6 +796,24 @@ ${build.primary(launchpad)}
     build() {
       build.write(build.path.ledgerHtml(), build.ledger.html());
       build.write(build.path.ledgerYearHtml(), build.ledger.yearHtml());
+    },
+  },
+  keypad: {
+    dir() {
+      return path.join(build.root, "tools", "keypad");
+    },
+    output() {
+      return path.join(build.root, "sandbox", "keypad");
+    },
+    html() {
+      return build.read(path.join(build.keypad.dir(), "index.html"));
+    },
+    script() {
+      return build.registry.bundle(path.join(build.keypad.dir(), "entry.js"));
+    },
+    build() {
+      build.write(path.join(build.keypad.output(), "index.html"), build.keypad.html());
+      build.write(path.join(build.keypad.output(), "keypad.js"), build.keypad.script());
     },
   },
   userscript: {
@@ -1173,6 +1192,7 @@ ${build.grid([card])}
     build.publish(cards, build.config.publish.distPath);
     build.userscript.publish();
     build.ledger.build();
+    build.keypad.build();
     if (build.config.targets.legacy) {
       const legacyCards = build.order(
         build.legacy.cards(),

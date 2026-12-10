@@ -157,6 +157,17 @@ const run = async () => {
   assert.equal(control.isOpen(), true);
   control.destroy();
   assert.equal(node.removed, true);
+  const { build } = require("./build.js");
+  const html = build.keypad.html();
+  assert.match(html, /<script src="\.\.\/\.\.\/dist\/launchpad\.js"><\/script>/);
+  assert.match(html, /<script src="keypad\.js"><\/script>/);
+  assert.match(html, /id="keypad-toggle"/);
+  assert.match(html, /<textarea id="content"/);
+  const script = build.keypad.script();
+  assert.match(script, /onliner-keypad/);
+  assert.match(script, /data-keypad-command/);
+  assert.doesNotMatch(script, /^\s*import\s/m);
+  assert.equal(build.keypad.output().endsWith(path.join("sandbox", "keypad")), true);
   console.log("keypad smoke ok");
 };
 
