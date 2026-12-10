@@ -106,7 +106,7 @@ const tree = {
     chars: {
       id: "chars",
       title: "Знаки",
-      emoji: "pen",
+      emoji: "memo",
     },
     shift: {
       id: "shift",

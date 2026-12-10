@@ -2,7 +2,9 @@
 <html lang="ru" data-page-type="news" data-role="editor">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style data-pwa-shell>html,body{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()})</script>
 <meta name="robots" content="noindex">
 <meta name="onliner:sandbox" content="post">
 <meta name="user:login" content="baranov">
@@ -14,7 +16,7 @@
 html[data-ui-theme="dark"] { color-scheme: dark; }
 html[data-ui-theme="light"] { color-scheme: light; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { position: fixed; inset: 0; display: flex; flex-direction: column; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: Canvas; color: CanvasText; }
+body { position: fixed; inset: 0; display: flex; flex-direction: column; margin: 0; padding: calc(env(safe-area-inset-top) + var(--keypad-top, 0px)) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: Canvas; color: CanvasText; }
 main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px; }
 #wp-content-wrap { flex: 1 1 auto; min-height: 0; display: flex; }
 textarea#content { flex: 1 1 auto; width: 100%; min-height: 0; padding: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: color-mix(in srgb, currentColor 5%, transparent); color: inherit; font: 17px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: none; outline: none; -webkit-tap-highlight-color: transparent; }

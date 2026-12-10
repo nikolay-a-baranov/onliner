@@ -9,6 +9,11 @@ const byId = {
     glyph: "Glasses",
     close: "group",
   },
+  keypad: {
+    title: "Кейпад",
+    glyph: "Keyboard",
+    close: "group",
+  },
   launchpad: {
     title: "Onlíner",
     logo: "onliner",

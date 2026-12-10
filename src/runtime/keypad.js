@@ -15,6 +15,7 @@ const skip = new Set([
   "mirror",
   "reader",
   "params.submit",
+  "keypad",
 ]);
 const keypad = {
   groups() {

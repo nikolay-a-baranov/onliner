@@ -54,9 +54,12 @@ export const createShared = (api) => ({
       return cms.editor.getMode();
     },
     visual() {
+      if (window.__ONLINER_KEYPAD_EDITOR__?.isConnected) return false;
       return api.editor.mode() === "tmce";
     },
     textarea() {
+      const own = window.__ONLINER_KEYPAD_EDITOR__;
+      if (own?.isConnected) return own;
       const element = document.getElementById("content");
       if (!element) return null;
       if (element.tagName !== "TEXTAREA" && element.tagName !== "INPUT") {

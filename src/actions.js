@@ -1,5 +1,6 @@
 import { transform } from "./core/transform.js";
 import { ui } from "./core/surface/ui.js";
+import { keypadHost } from "./runtime/keypad-host.js";
 import { createShared } from "./actions/shared.js";
 import { createChars } from "./actions/chars.js";
 import { createMoves } from "./actions/moves.js";
@@ -209,6 +210,7 @@ const auditActions = {
   audit: () => api.audit.text.run(),
   edits: () => api.edits.run(),
   echo: () => api.echo.run(),
+  keypad: () => keypadHost.toggle(),
   capture: () => api.capture.run(),
   "capture.html": () => api.capture.source(),
   snapshot: () => api.snapshot.run(),
@@ -356,6 +358,7 @@ const active = {
 };
 const activeMap = {
   echo: () => api.echo.active(),
+  keypad: () => Boolean(window.__ONLINER_KEYPAD_EDITOR__?.isConnected),
   strip: () => Boolean(window.__ONLINER_SANDBOX__?.strip?.active?.()),
   "media.upload": () => api.media.upload.active(),
   "nbsp": () => active.text((element) => api.chars.state(element, "nbsp")),

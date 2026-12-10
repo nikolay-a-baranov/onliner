@@ -31,23 +31,48 @@ const css = `
   background: transparent !important;
   pointer-events: none;
 }
-#onliner-keypad[data-keypad-collapsed="true"] .keypad-head > :not([data-keypad-marker]),
 #onliner-keypad[data-keypad-collapsed="true"] .keypad-rows {
   display: none;
 }
-#onliner-keypad[data-keypad-collapsed="true"] [data-keypad-marker] {
-  pointer-events: auto;
+#onliner-keypad-head[data-keypad-collapsed="true"] > :not([data-keypad-marker]) {
+  display: none;
 }
-#onliner-keypad .keypad-head {
+#onliner-keypad-head.panel {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--rail-gap);
+  padding: var(--rail-gap);
+  margin: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  transform: none;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  z-index: 999998;
+}
+#onliner-keypad-head > * {
+  pointer-events: auto;
+}
+#onliner-keypad-head[hidden] {
+  display: none;
+}
+#onliner-keypad[data-keypad-collapsed="true"] {
+  padding: 0;
 }
 #onliner-keypad[data-keypad-mode="system"] {
   padding-bottom: var(--rail-gap);
 }
-#onliner-keypad .keypad-rows {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-rows {
   display: grid;
   grid-template-rows: 1fr;
   opacity: 1;
@@ -58,16 +83,15 @@ const css = `
   opacity: 0;
   pointer-events: none;
 }
-#onliner-keypad .keypad-scroll {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll {
   display: flex;
   flex-direction: column;
   gap: var(--rail-gap);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding-top: var(--rail-gap);
 }
-#onliner-keypad .keypad-cluster {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-cluster {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -75,10 +99,10 @@ const css = `
   min-width: 0;
   box-sizing: border-box;
 }
-#onliner-keypad .keypad-tool {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool {
   flex: 0 0 auto;
-  width: var(--surface-toolbar-icon-box-size, 46px) !important;
-  height: var(--surface-toolbar-icon-box-size, 46px) !important;
+  width: var(--surface-box-size, 42px) !important;
+  height: var(--surface-box-size, 42px) !important;
   min-width: 0 !important;
   min-height: 0 !important;
   max-width: none !important;
@@ -86,17 +110,17 @@ const css = `
   background: transparent !important;
   box-shadow: none !important;
 }
-#onliner-keypad .keypad-tool[data-keypad-mode],
-#onliner-keypad .keypad-tool[data-keypad-tab] {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool[data-keypad-mode],
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool[data-keypad-tab] {
   opacity: 0.62;
   transition: opacity 240ms ease;
 }
-#onliner-keypad .keypad-tool[aria-pressed="true"] {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool[aria-pressed="true"] {
   opacity: 1;
 }
-#onliner-keypad .keypad-tool .toolbar-icon,
-#onliner-keypad .keypad-tool .emoji,
-#onliner-keypad .keypad-tool img {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool .toolbar-icon,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool .emoji,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool img {
   width: 28px !important;
   height: 28px !important;
   min-width: 28px !important;
@@ -104,71 +128,104 @@ const css = `
   max-width: 28px !important;
   flex-basis: 28px !important;
 }
-#onliner-keypad .keypad-tool,
-#onliner-keypad .keypad-key {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key {
   -webkit-tap-highlight-color: transparent;
   background: transparent !important;
   box-shadow: none !important;
   outline: none;
 }
-#onliner-keypad .keypad-tool::before,
-#onliner-keypad .keypad-tool::after,
-#onliner-keypad .keypad-key::before,
-#onliner-keypad .keypad-key::after,
-#onliner-keypad .keypad-tool .ui-icon-box::before,
-#onliner-keypad .keypad-tool .ui-icon-box::after,
-#onliner-keypad .keypad-key .ui-icon-box::before,
-#onliner-keypad .keypad-key .ui-icon-box::after {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool::before,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool::after,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key::before,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key::after,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool .ui-icon-box::before,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool .ui-icon-box::after,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key .ui-icon-box::before,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key .ui-icon-box::after {
   content: none !important;
   display: none !important;
   background: none !important;
   animation: none !important;
 }
-#onliner-keypad .keypad-tool .ui-icon-box,
-#onliner-keypad .keypad-key .ui-icon-box {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool .ui-icon-box,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key .ui-icon-box {
   background: transparent !important;
   animation: none !important;
   transition: none !important;
 }
-#onliner-keypad .keypad-tool img.toolbar-icon,
-#onliner-keypad .keypad-key img.toolbar-icon {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool img.toolbar-icon,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key img.toolbar-icon {
   transition: none !important;
   animation: none !important;
   filter: var(--surface-glyph-filter) !important;
 }
-#onliner-keypad .keypad-tool[data-active="true"] img.toolbar-icon,
-#onliner-keypad .keypad-key[data-active="true"] img.toolbar-icon {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool[data-active="true"] img.toolbar-icon,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key[data-active="true"] img.toolbar-icon {
   filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.85)) !important;
 }
-#onliner-keypad[data-theme="light"] .keypad-tool[data-active="true"] img.toolbar-icon,
-#onliner-keypad[data-theme="light"] .keypad-key[data-active="true"] img.toolbar-icon {
+:is(#onliner-keypad, #onliner-keypad-head)[data-theme="light"] .keypad-tool[data-active="true"] img.toolbar-icon,
+:is(#onliner-keypad, #onliner-keypad-head)[data-theme="light"] .keypad-key[data-active="true"] img.toolbar-icon {
   filter: brightness(0) drop-shadow(0 0 4px rgba(0, 0, 0, 0.4)) !important;
 }
-#onliner-keypad .keypad-key[data-active="true"] .keypad-key-media,
-#onliner-keypad .keypad-key[data-active="true"] .toolbar-icon {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key[data-active="true"] .keypad-key-media,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key[data-active="true"] .toolbar-icon {
   width: 22px !important;
   height: 22px !important;
 }
-#onliner-keypad .keypad-tabs-cluster {
-  width: 100%;
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-cluster[data-ui-boxes] {
+  width: var(--ui-boxes-width);
+  min-width: var(--ui-boxes-width);
+  max-width: var(--ui-boxes-width);
 }
-#onliner-keypad .keypad-tabs-cluster .ui-group-body {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--surface-icon-box-gap, var(--rail-gap));
   width: 100%;
-  justify-content: space-evenly;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
 }
-#onliner-keypad .keypad-tabs-cluster .ui-group-body::-webkit-scrollbar {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs::-webkit-scrollbar {
   display: none;
 }
-#onliner-keypad .keypad-scroll .keypad-cluster[hidden] {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs > :first-child {
+  margin-left: auto;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs > :last-child {
+  margin-right: auto;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs > * {
+  scroll-snap-align: center;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs .keypad-cluster {
+  flex: 0 0 auto;
+  width: auto;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  transition: border-color 200ms ease;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs .keypad-cluster:has([aria-pressed="true"]) {
+  border-color: var(--reader-action-button-border, rgba(255, 255, 255, 0.34)) !important;
+}
+:is(#onliner-keypad, #onliner-keypad-head)[data-theme="light"] .keypad-tabs .keypad-cluster:has([aria-pressed="true"]) {
+  border-color: var(--reader-action-button-border, rgba(0, 0, 0, 0.26)) !important;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tabs .keypad-tool {
+  opacity: 1;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll .keypad-cluster[hidden] {
   display: none;
 }
-#onliner-keypad .keypad-scroll .keypad-cluster[data-keypad-group] {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll .keypad-cluster[data-keypad-group] {
   width: 100%;
   animation: keypad-in 220ms ease;
 }
-#onliner-keypad .keypad-scroll .keypad-cluster[data-keypad-group] .ui-group-body {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll .keypad-cluster[data-keypad-group] .ui-group-body {
   display: flex;
   width: 100%;
   min-width: 0;
@@ -181,12 +238,18 @@ const css = `
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
 }
-#onliner-keypad .keypad-scroll .ui-group-body::-webkit-scrollbar {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll [data-keypad-group] .ui-group-body > :first-child {
+  margin-left: auto;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll [data-keypad-group] .ui-group-body > :last-child {
+  margin-right: auto;
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll .ui-group-body::-webkit-scrollbar {
   display: none;
 }
-#onliner-keypad .keypad-key {
-  flex: 0 0 calc(100% / 7);
-  width: calc(100% / 7) !important;
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key {
+  flex: 0 0 calc(100% / var(--keypad-slots, 7));
+  width: calc(100% / var(--keypad-slots, 7)) !important;
   min-width: 0 !important;
   max-width: none !important;
   height: 36px !important;
@@ -195,25 +258,32 @@ const css = `
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-#onliner-keypad .keypad-key .ui-icon-box,
-#onliner-keypad .keypad-key .ui-icon-content {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key .ui-icon-box,
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key .ui-icon-content {
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
 }
-#onliner-keypad .keypad-key .toolbar-icon {
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-key .toolbar-icon {
   width: 22px !important;
   height: 22px !important;
   max-width: 100% !important;
   flex-basis: auto !important;
+}
+@keyframes keypad-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+:is(#onliner-keypad, #onliner-keypad-head) .keypad-tool[data-keypad-spin] .ui-icon-box {
+  animation: keypad-spin var(--surface-launchpad-click-spin-duration, 480ms) var(--surface-launchpad-motion-easing, ease) both !important;
 }
 @keyframes keypad-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #onliner-keypad .keypad-rows,
-  #onliner-keypad .keypad-scroll .keypad-cluster[data-keypad-group] {
+  :is(#onliner-keypad, #onliner-keypad-head) .keypad-rows,
+  :is(#onliner-keypad, #onliner-keypad-head) .keypad-scroll .keypad-cluster[data-keypad-group] {
     animation: none;
     transition: none;
   }
@@ -246,7 +316,8 @@ const view = {
     return view.cluster(group.commands.map(view.key).join(""), attrs);
   },
   tool(item, active) {
-    const attrs = ` type="button" data-keypad-${item.kind}="${view.escape(item.id)}" aria-pressed="${active}" aria-label="${view.escape(item.title)}" data-ui-selection-glow="true"${active ? ' data-active="true"' : ""}`;
+    const mark = item.kind === "tab" ? "" : ` data-ui-selection-glow="true"${active ? ' data-active="true"' : ""}`;
+    const attrs = ` type="button" data-keypad-${item.kind}="${view.escape(item.id)}" aria-pressed="${active}" aria-label="${view.escape(item.title)}"${mark}`;
     return ui.controls.button({
       ...(item.fluent ? { fluent: item.fluent } : { content: icon.emoji(item.emoji) }),
       title: item.title,
@@ -255,8 +326,10 @@ const view = {
     });
   },
   active(node, value) {
-    if (value) node.setAttribute("data-active", "true");
-    else node.removeAttribute("data-active");
+    if (node.dataset.keypadTab === undefined) {
+      if (value) node.setAttribute("data-active", "true");
+      else node.removeAttribute("data-active");
+    }
     node.setAttribute("aria-pressed", String(value));
   },
   marker() {
@@ -267,7 +340,7 @@ const view = {
         classes: "keypad-tool",
         attrs: ' type="button" data-keypad-open="true" aria-label="Кейпад" title="Кейпад"',
       },
-      group: { classes: "keypad-cluster", attrs: ' data-keypad-marker="true"' },
+      group: { classes: "keypad-cluster", attrs: ' data-keypad-marker="true" data-ui-boxes="1"' },
     });
   },
   modes(mode) {
@@ -276,19 +349,19 @@ const view = {
       { id: "system", kind: "mode", fluent: "Keyboard", title: "Клавиатура" },
     ];
     const keys = items.map((item) => view.tool(item, item.id === mode));
-    return view.cluster(keys.join(""), ' data-keypad-modes="true"');
+    return view.cluster(keys.join(""), ' data-keypad-modes="true" data-ui-boxes="2"');
   },
   tabs(groups, current) {
-    const keys = groups.map((group) =>
-      view.tool(
-        { id: group.id, kind: "tab", emoji: group.emoji, title: group.title },
-        group.id === current,
+    const clusters = groups.map((group) =>
+      view.cluster(
+        view.tool(
+          { id: group.id, kind: "tab", emoji: group.emoji, title: group.title },
+          group.id === current,
+        ),
+        ' data-keypad-tab-cluster="true" data-ui-boxes="1"',
       ),
     );
-    return ui.controls.cluster({
-      content: keys.join(""),
-      group: { classes: "keypad-tabs-cluster", attrs: ' data-keypad-tabs="true"' },
-    });
+    return `<div class="keypad-tabs" data-keypad-tabs="true">${clusters.join("")}</div>`;
   },
   tools(theme = "light") {
     const mark = theme === "dark" ? "full-moon" : "new-moon";
@@ -308,14 +381,18 @@ const view = {
         attrs: ' type="button" data-keypad-close="true" aria-label="Скрыть"',
       }),
     ].join("");
-    return view.cluster(buttons, ' data-keypad-tools="true"');
+    return view.cluster(buttons, ' data-keypad-tools="true" data-ui-boxes="2"');
+  },
+  head({ mode = "pad", theme = "light" } = {}) {
+    return `${view.marker()}${view.modes(mode)}${view.tools(theme)}`;
+  },
+  rows({ groups = [], current = "" } = {}) {
+    const active = current || groups[0]?.id || "";
+    const keys = groups.map((group) => view.keys(group, active)).join("");
+    return `<div class="keypad-rows"><div class="keypad-scroll">${view.tabs(groups, active)}${keys}</div></div>`;
   },
   panel({ groups = [], mode = "pad", theme = "light", current = "" } = {}) {
-    const active = current || groups[0]?.id || "";
-    const head = `<div class="keypad-head">${view.marker()}${view.modes(mode)}${view.tools(theme)}</div>`;
-    const keys = groups.map((group) => view.keys(group, active)).join("");
-    const rows = `<div class="keypad-rows"><div class="keypad-scroll">${view.tabs(groups, active)}${keys}</div></div>`;
-    return `${head}${rows}`;
+    return `${view.head({ mode, theme })}${view.rows({ groups, current })}`;
   },
 };
 const saved = {
@@ -362,9 +439,11 @@ const keypad = {
     host = document.body,
     current = "",
     active = () => false,
+    onCollapse = () => {},
   } = {}) {
     const state = {
       panel: null,
+      head: null,
       mode: "pad",
       collapsed: false,
       current: groups.some((group) => group.id === current)
@@ -375,6 +454,7 @@ const keypad = {
       saved: new Map(),
       marking: false,
     };
+    const roots = () => [state.panel, state.head].filter(Boolean);
     const marks = {
       events: ["selectionchange", "input", "keyup"],
       sync() {
@@ -455,6 +535,7 @@ const keypad = {
       sync() {
         if (!state.panel || state.panel.hidden) {
           document.documentElement.style.removeProperty("--keypad-height");
+          document.documentElement.style.removeProperty("--keypad-top");
           return;
         }
         layout.watch();
@@ -475,9 +556,27 @@ const keypad = {
           `${height}px`,
         );
         document.body.style.paddingBottom = `${height + lift}px`;
+        document.documentElement.style.setProperty(
+          "--keypad-bottom",
+          `${height + lift}px`,
+        );
+        const body = state.panel.querySelector?.(
+          "[data-keypad-group]:not([hidden]) .ui-group-body",
+        );
+        const width = body ? body.clientWidth : state.panel.clientWidth - 40;
+        const slots = Math.max(3, Math.floor(width / 48));
+        if (Number.isFinite(slots)) {
+          state.panel.style.setProperty("--keypad-slots", String(slots));
+        }
+        const top = state.head
+          ? Math.ceil(state.head.getBoundingClientRect().height)
+          : 0;
+        document.documentElement.style.setProperty("--keypad-top", `${top}px`);
       },
       clear() {
         document.documentElement.style.removeProperty("--keypad-height");
+        document.documentElement.style.removeProperty("--keypad-top");
+        document.documentElement.style.removeProperty("--keypad-bottom");
         document.body.style.paddingBottom = "";
       },
     };
@@ -487,13 +586,11 @@ const keypad = {
       },
       render() {
         if (!state.panel) return;
-        state.panel.innerHTML = view.panel({
-          groups,
-          mode: state.mode,
-          current: state.current,
-          theme: panel.theme(),
-        });
-        surface.sync(state.panel, panel.theme());
+        const theme = panel.theme();
+        state.panel.innerHTML = view.rows({ groups, current: state.current });
+        state.head.innerHTML = view.head({ mode: state.mode, theme });
+        roots().forEach((node) => surface.sync(node, theme));
+        state.observer?.observe(state.head);
         layout.sync();
       },
       build() {
@@ -504,20 +601,37 @@ const keypad = {
         node.hidden = true;
         node.setAttribute("role", "toolbar");
         node.setAttribute("aria-label", "Клавиатура вычитки");
-        node.addEventListener("pointerdown", panel.hold);
-        node.addEventListener("mousedown", panel.hold);
-        node.addEventListener("click", panel.click);
-        host.appendChild(node);
+        const head = document.createElement("div");
+        head.id = `${keypad.id}-head`;
+        head.className = "panel keypad-head-panel";
+        head.hidden = true;
+        head.setAttribute("role", "toolbar");
+        head.setAttribute("aria-label", "Управление клавиатурой вычитки");
+        [node, head].forEach((item) => {
+          item.addEventListener("pointerdown", panel.hold);
+          item.addEventListener("mousedown", panel.hold);
+          item.addEventListener("click", panel.click);
+          host.appendChild(item);
+        });
         state.panel = node;
+        state.head = head;
         panel.render();
         return node;
+      },
+      spin(node) {
+        if (!node?.setAttribute) return;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+        node.removeAttribute("data-keypad-spin");
+        void node.offsetWidth;
+        node.setAttribute("data-keypad-spin", "true");
+        window.setTimeout(() => node.removeAttribute?.("data-keypad-spin"), 520);
       },
       hold(event) {
         if (event.cancelable) event.preventDefault();
       },
       click(event) {
         const target = event.target?.closest?.("button");
-        if (!target || !state.panel?.contains(target)) return false;
+        if (!target || !roots().some((node) => node.contains(target))) return false;
         if (target.dataset.keypadCommand) {
           const done = Boolean(run(target.dataset.keypadCommand));
           marks.sync();
@@ -525,6 +639,7 @@ const keypad = {
         }
         if (target.dataset.keypadTheme) return Boolean(control.theme());
         if (target.dataset.keypadTab) {
+          panel.spin(target);
           return control.tab(target.dataset.keypadTab);
         }
         if (target.dataset.keypadMode) {
@@ -542,7 +657,9 @@ const keypad = {
       theme() {
         if (!state.panel) return "";
         const next = panel.theme() === "dark" ? "light" : "dark";
-        state.panel.dataset.theme = next;
+        roots().forEach((node) => {
+          node.dataset.theme = next;
+        });
         saved.set(next);
         panel.render();
         onTheme(next);
@@ -551,15 +668,20 @@ const keypad = {
       collapse() {
         if (!state.panel || state.collapsed) return false;
         state.collapsed = true;
-        state.panel.dataset.keypadCollapsed = "true";
+        roots().forEach((node) => {
+          node.dataset.keypadCollapsed = "true";
+        });
         inputs.restore();
         layout.sync();
+        onCollapse();
         return true;
       },
       expand() {
         if (!state.panel || !state.collapsed) return false;
         state.collapsed = false;
-        delete state.panel.dataset.keypadCollapsed;
+        roots().forEach((node) => {
+          delete node.dataset.keypadCollapsed;
+        });
         if (state.mode === "pad") inputs.hide();
         layout.sync();
         inputs.refocus();
@@ -584,7 +706,7 @@ const keypad = {
         if (state.panel) state.panel.dataset.keypadMode = next;
         if (next === "system") inputs.restore();
         else inputs.hide();
-        state.panel?.querySelectorAll?.("[data-keypad-mode]").forEach((node) => {
+        state.head?.querySelectorAll?.("[data-keypad-mode]").forEach((node) => {
           view.active(node, node.dataset.keypadMode === next);
         });
         inputs.refocus();
@@ -595,6 +717,7 @@ const keypad = {
         marks.bind();
         const node = panel.build();
         node.hidden = false;
+        state.head.hidden = false;
         node.dataset.keypadMode = state.mode;
         if (!state.observer && typeof ResizeObserver === "function") {
           state.observer = new ResizeObserver(layout.sync);
@@ -608,6 +731,7 @@ const keypad = {
       close() {
         if (!state.panel) return false;
         state.panel.hidden = true;
+        if (state.head) state.head.hidden = true;
         inputs.restore();
         layout.clear();
         return true;
@@ -622,8 +746,9 @@ const keypad = {
         window.visualViewport?.removeEventListener("scroll", layout.sync);
         state.observer?.disconnect();
         state.observer = null;
-        state.panel?.remove();
+        roots().forEach((node) => node.remove());
         state.panel = null;
+        state.head = null;
         return true;
       },
     };

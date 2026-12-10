@@ -49,4 +49,8 @@ const page = {
   },
 };
 
-window.addEventListener("load", page.start, { once: true });
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", page.start, { once: true });
+} else {
+  page.start();
+}

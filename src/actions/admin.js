@@ -2,6 +2,7 @@ import { host } from "../core/surface/host.js";
 import { styles as css } from "../core/surface/styles.js";
 import { toolbar } from "../core/surface/toolbar.js";
 import { icon } from "../core/surface/icon.js";
+import { keypadHost } from "../runtime/keypad-host.js";
 import { ui } from "../core/surface/ui.js";
 import { ux } from "../core/surface/ux.js";
 import { cms } from "../core/cms.js";
@@ -6755,7 +6756,17 @@ const submit = {
           return true;
         },
       },
+      keypad() {
+        cms.admin.mount({
+          id: "onliner-keypad-button",
+          content: icon.emoji("pager"),
+          html: true,
+          onClick: () => keypadHost.toggle(),
+        });
+        return true;
+      },
       tool() {
+        admin.clean.keypad();
         cms.admin.lazyTool({
           id: "reader-button",
           icon: icon.emoji("sunglasses"),
