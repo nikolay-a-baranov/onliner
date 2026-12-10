@@ -1,3 +1,5 @@
+import { catalog } from "../core/madtest-catalog.js";
+
 const currentScript = document.currentScript;
 const currentPath = String(currentScript?.src || "");
 const currentName = currentPath.match(/\/([^/?#]+)\.js(?:[?#]|$)/i)?.[1] || "";
@@ -121,6 +123,7 @@ window.__madtestMode =
       },
     },
     run(mode = "auto") {
+      catalog.watch();
       this.consultant.watch();
       if (mode === "auto" && this.find.scan.active())
         return this.find.scan.step();
@@ -681,6 +684,7 @@ window.__madtestMode =
           const html = document.documentElement?.innerHTML || "";
           if (html.includes(state.needle)) {
             const target = `${madtest.base}/app/tests/${route.testId}/main`;
+            catalog.learn({ id: route.testId, externalId: state.needle });
             this.clear();
             madtest.notice.hide();
             prompt("Нашел ссылку на редактирование:", target);
@@ -739,6 +743,19 @@ window.__madtestMode =
         if (!value) return;
         const needle = this.clean(value);
         madtest.notice.show("🔎 …");
+        const known =
+          catalog.find(catalog.read(), needle) ||
+          (await madtest
+            .wait(() => catalog.find(catalog.read(), needle), 2000)
+            .catch(() => ""));
+        if (known) {
+          const url = `${madtest.base}/app/tests/${known}/main`;
+          console.log("Madtest found:", { needle, id: known, url });
+          prompt("Нашел ссылку на редактирование:", url);
+          madtest.notice.hide();
+          madtest.go(`/app/tests/${known}/main`);
+          return;
+        }
         let tests = madtest.tests.list();
         if (!tests.length && location.pathname === "/app") {
           await madtest
@@ -762,6 +779,7 @@ window.__madtestMode =
           }).then((response) => response.text());
           if (!html.includes(needle)) continue;
           const url = `${madtest.base}/app/tests/${test.id}/main`;
+          catalog.learn({ id: test.id, externalId: needle });
           console.log("Madtest found:", { needle, ...test, url });
           prompt("Нашел ссылку на редактирование:", url);
           madtest.notice.hide();
