@@ -7,6 +7,7 @@ const run = async () => {
   const { createShared } = await import("../src/actions/shared.js");
   const { createMarkup } = await import("../src/actions/markup.js");
   const { createChars } = await import("../src/actions/chars.js");
+  const { qswapText } = await import("../src/actions/qswap.js");
   const selected = "<em>До <strong>слова</strong> после</em>";
   assert.deepEqual(
     markup.clearEm({
@@ -126,6 +127,28 @@ const run = async () => {
     bodyStart: 4,
     bodyEnd: 5,
   });
+  const nb = "\u00a0";
+  const swapCases = [
+    [`—${nb}Привет, мир.`, "«Привет, мир»."],
+    [`—${nb}Привет, — сказал он.`, "«Привет», — сказал он."],
+    [`—${nb}Как дела? — спросил он.`, "«Как дела?» — спросил он."],
+    [`—${nb}Привет! — сказал он.`, "«Привет!» — сказал он."],
+    [`—${nb}Привет, — сказал он. Потом ушёл.`, "«Привет», — сказал он. Потом ушёл."],
+    [`—${nb}Привет, — сказал он. —${nb}Как дела?`, `«Привет, — сказал он. —${nb}Как дела?»`],
+    [`<p>—${nb}Привет, мир.</p>`, "<p>«Привет, мир».</p>"],
+    [`<p>—${nb}Как дела? — спросил он.</p>`, "<p>«Как дела?» — спросил он.</p>"],
+    [`<strong>—${nb}Привет, мир.</strong>`, "<strong>«Привет, мир».</strong>"],
+    [`<em>—${nb}Привет,</em> — сказал он.`, "<em>«Привет»,</em> — сказал он."],
+  ];
+  swapCases.forEach(([dash, quote]) => {
+    assert.equal(qswapText(dash, 1)?.text, quote, dash);
+    const flat = (value) => String(value).replace(/\u00a0/g, " ");
+    assert.equal(flat(qswapText(quote, 1)?.text), flat(dash), quote);
+  });
+  assert.equal(qswapText("—Привет, мир.", 1)?.text, "«Привет, мир».");
+  assert.equal(qswapText("„Привет, мир“.", 1)?.text, `—${nb}Привет, мир.`);
+  assert.equal(qswapText(`—${nb}Привет,${nb}— сказал он.`, 1)?.text, "«Привет», — сказал он.");
+  assert.equal(qswapText("«Привет!» — сказал он. «Как дела?»", 1), null);
   const listSource = "<ul><li>First</li><li>Second</li></ul>";
   api.editor = { visual: () => false };
   assert.equal(api.listActive({
