@@ -85,7 +85,10 @@ const output = {
       const verification = dataset.verify(data, prepared, filename);
       const content = JSON.stringify(prepared);
       const target = path.join(directory, `${data.period}.json`);
-      if (!dryRun) fs.writeFileSync(target, content, "utf8");
+      if (!dryRun) {
+        fs.writeFileSync(target, content, "utf8");
+        fs.rmSync(`${target}.gz`, { force: true });
+      }
       return {
         period: data.period,
         records: prepared.records.length,
@@ -102,7 +105,10 @@ const output = {
       schema_version: 1,
       datasets: values.map(({ data }) => ({ period: data.period, file: `${data.period}.json` })),
     };
-    if (!dryRun) fs.writeFileSync(path.join(directory, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf8");
+    if (!dryRun) {
+      fs.writeFileSync(path.join(directory, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf8");
+      fs.rmSync(path.join(directory, "index.json.gz"), { force: true });
+    }
     return summaries;
   },
 };

@@ -21,6 +21,7 @@ build/
 raw/
 /qa/
 /local-data/ledger/*.json
+/local-data/ledger/*.json.gz
 /local-data/payroll/*.json
 /local-tools/
 .eval/

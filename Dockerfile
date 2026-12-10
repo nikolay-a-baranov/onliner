@@ -24,4 +24,4 @@ RUN find /app/web -type d -exec chmod 0755 {} + \
     && find /app/web -type f -exec chmod 0644 {} +
 USER node
 EXPOSE 5173
-CMD ["node", "/app/node_modules/http-server/bin/http-server", "/app/web", "-a", "0.0.0.0", "-p", "5173", "-c-1"]
+CMD ["node", "/app/node_modules/http-server/bin/http-server", "/app/web", "-a", "0.0.0.0", "-p", "5173", "-c0", "--gzip"]

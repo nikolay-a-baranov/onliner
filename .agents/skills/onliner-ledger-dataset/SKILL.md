@@ -26,6 +26,20 @@ node .agents/skills/onliner-ledger-dataset/scripts/prepare-ledger-datasets.js --
 node .agents/skills/onliner-ledger-dataset/scripts/prepare-ledger-datasets.js
 ```
 
+## Refresh the year digest
+
+The year view reads `local-data/ledger/year-YYYY.json` (about 50 KB per year) instead of every monthly file (about 35 MB). The digest keeps only counts and words per proofreader by section, layout, special project and evergreen. It is computed by the same `group.js` as the browser, so the numbers match. `prepare-ledger-datasets.js` rewrites `index.json` without digests, so rebuild them after every preparation (Node 24, the project toolchain):
+
+```text
+node tools/ledger-digest.js --dry-run
+node tools/ledger-digest.js
+node tools/ledger-digest.js check
+```
+
+The same command writes `*.json.gz` next to every JSON file; the server (`http-server --gzip`) serves them with `Cache-Control: max-age=0` and an ETag, so a repeat visit costs one conditional request answered with 304. The preparation helper deletes a stale `.gz` whenever it rewrites a file, so old data is never served from an outdated archive.
+
+`check` exits with 1 and lists years when a digest is missing, covers other months, or was built by an older `group.js`. A stale or missing digest is safe: the year view falls back to loading the monthly files, only slower. Rebuild the digests after any change to `tools/ledger/group.js` or the roster.
+
 The helper selects the newest export for each period, validates every record, writes compact monthly files, and rebuilds the sorted local index. Use `--source <directory>` or `--target <directory>` only when the user gives different locations.
 
 The prepared record allowlist is deliberately narrower than the archive. It retains identity, links, display fields, revisions, volume, and precomputed signals while dropping raw `content`, `form_fields`, and other editor-only payload. Update the helper allowlist and the Ledger consumer together if Ledger starts reading another field.

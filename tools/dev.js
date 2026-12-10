@@ -38,7 +38,7 @@ function inside() {
     spawn(process.execPath, [
       "/app/node_modules/http-server/bin/http-server",
       web, "-a", "0.0.0.0", "-p", "5174",
-      "-c-1", "-d", "false"
+      "-c0", "--gzip", "-d", "false"
     ], {stdio: "inherit"})
   ];
 
