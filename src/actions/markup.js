@@ -285,6 +285,10 @@ export const createMarkup = (api) => ({
     if (at === undefined) return value;
     return value.slice(0, at) + value.slice(at + 1);
   },
+  listTailMark(value) {
+    const data = api.listPlain(String(value || ""), 0, String(value || "").length);
+    return data.clean.trim().slice(-1);
+  },
   listLetter(value, upper) {
     return String(value || "").replace(
       /^((?:<[^>]+>|\s|[«„“"'()])+)?([А-Яа-яA-Za-zЁё])/,
@@ -483,26 +487,27 @@ export const createMarkup = (api) => ({
     if (!html) return false;
     const string = value.slice(html.start, html.end);
     const toc = api.listToc(string);
+    const rows = api.listItems(string);
     const semicolon =
-      /<\/li>\s*<li/i.test(string) && /;\s*<\/li>/i.test(string);
+      rows.length > 1 && rows.some((row) => api.listTailMark(row.body) === ";");
     const mode = semicolon ? "." : ";";
-    const next = string.replace(
+    let seen = 0;
+    const result = string.replace(
       /<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/gi,
       (_, item) => {
+        seen += 1;
         const text = item
           .trim()
-          .replace(/^((?:<[^>]+>\s*)*)(?:[-•●▪◦]|\d+\.)\s+/i, "$1");
+          .replace(/^((?:<[^>]+>\s*)*)(?:[-•●▪◦]|\d+\.)\s+/i, "$1")
+          .replace(/^((?:<[^>]+>)*)\s+/, "$1");
         const clear = api.listTailPunct(text);
         const letter = toc
           ? api.listLetterPlain(clear, true)
           : api.listLetter(clear, mode === ".");
-        return `<li>${api.listPunctuate(letter, toc ? "" : mode)}</li>`;
+        const mark = toc ? "" : mode === ";" && seen === rows.length ? "." : mode;
+        return `<li>${api.listPunctuate(letter, mark)}</li>`;
       },
     );
-    const result =
-      !toc && mode === ";"
-        ? next.replace(/;(<\/li>\s*<\/(?:ul|ol)>)/i, ".$1")
-        : next;
     api.set(element, value.slice(0, html.start) + result + value.slice(html.end));
     return api.done(element, start);
   },

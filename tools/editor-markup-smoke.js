@@ -8,6 +8,7 @@ const run = async () => {
   const { createMarkup } = await import("../src/actions/markup.js");
   const { createChars } = await import("../src/actions/chars.js");
   const { qswapText } = await import("../src/actions/qswap.js");
+  const { createMoves } = await import("../src/actions/moves.js");
   const selected = "<em>До <strong>слова</strong> после</em>";
   assert.deepEqual(
     markup.clearEm({
@@ -127,6 +128,22 @@ const run = async () => {
     bodyStart: 4,
     bodyEnd: 5,
   });
+  const owners = new Map();
+  [
+    ["shared", createShared],
+    ["chars", createChars],
+    ["moves", createMoves],
+    ["markup", createMarkup],
+  ].forEach(([name, create]) => {
+    Object.keys(create({})).forEach((key) => {
+      owners.set(key, [...(owners.get(key) || []), name]);
+    });
+  });
+  // action modules are merged into one api: a name defined twice silently drops one of them
+  assert.deepEqual(
+    [...owners].filter(([, list]) => list.length > 1),
+    [["state", ["shared", "chars"]]],
+  );
   const nb = "\u00a0";
   const swapCases = [
     [`—${nb}Привет, мир.`, "«Привет, мир»."],
@@ -149,6 +166,31 @@ const run = async () => {
   assert.equal(qswapText("„Привет, мир“.", 1)?.text, `—${nb}Привет, мир.`);
   assert.equal(qswapText(`—${nb}Привет,${nb}— сказал он.`, 1)?.text, "«Привет», — сказал он.");
   assert.equal(qswapText("«Привет!» — сказал он. «Как дела?»", 1), null);
+  api.set = (element, value) => {
+    element.value = value;
+  };
+  api.done = (element, start) => {
+    element.selectionStart = start;
+    element.selectionEnd = start;
+    return true;
+  };
+  const cycleList = (source, at) => {
+    const element = { value: source, selectionStart: at, selectionEnd: at };
+    return Array.from({ length: 4 }, () => {
+      assert.equal(api.list(element), true);
+      return element.value;
+    });
+  };
+  const emList = "<ul>\n<li><em>сам;</em></li>\n<li><em> его обработка;</em></li>\n<li><em>упаковка;</em></li>\n</ul>";
+  const emCycle = cycleList(emList, emList.indexOf("сам"));
+  assert.equal(emCycle[0], "<ul>\n<li><em>Сам.</em></li>\n<li><em>Его обработка.</em></li>\n<li><em>Упаковка.</em></li>\n</ul>");
+  assert.equal(emCycle[1], "<ul>\n<li><em>сам;</em></li>\n<li><em>его обработка;</em></li>\n<li><em>упаковка.</em></li>\n</ul>");
+  assert.deepEqual([emCycle[2], emCycle[3]], [emCycle[0], emCycle[1]]);
+  const plainList = "<ul><li>Раз</li><li>Два</li></ul>";
+  const plainCycle = cycleList(plainList, plainList.indexOf("Раз"));
+  assert.equal(plainCycle[0], "<ul><li>раз;</li><li>два.</li></ul>");
+  assert.equal(plainCycle[1], "<ul><li>Раз.</li><li>Два.</li></ul>");
+  assert.deepEqual([plainCycle[2], plainCycle[3]], [plainCycle[0], plainCycle[1]]);
   const listSource = "<ul><li>First</li><li>Second</li></ul>";
   api.editor = { visual: () => false };
   assert.equal(api.listActive({

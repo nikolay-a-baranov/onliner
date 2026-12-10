@@ -90,7 +90,7 @@ export const createMoves = (api) => ({
     if (/^[«»„“"'()[\]{}]$/.test(value)) return "wrapper";
     return "word";
   },
-  punct: {
+  trailing: {
     split(value) {
       const match = String(value || "").match(
         /^([»”"')\]]*)([,:;.!?…]*)([\s\S]*)$/u,
@@ -103,10 +103,10 @@ export const createMoves = (api) => ({
       return closers + mark + base.slice(closers.length);
     },
     carry(between, from, to) {
-      const source = api.punct.split(between[from]);
-      const target = api.punct.split(between[to]);
+      const source = api.trailing.split(between[from]);
+      const target = api.trailing.split(between[to]);
       if (!source.mark || target.mark) return;
-      between[to] = api.punct.join(target.base, source.mark);
+      between[to] = api.trailing.join(target.base, source.mark);
       between[from] = source.base;
     },
   },
@@ -526,7 +526,7 @@ export const createMoves = (api) => ({
       groups.splice(from, 0, neighbor);
       const joins = between.splice(from, count);
       between.splice(from, 0, joins[joins.length - 1], ...joins.slice(0, -1));
-      if (between[to + 1] !== undefined) api.punct.carry(between, to + 1, from);
+      if (between[to + 1] !== undefined) api.trailing.carry(between, to + 1, from);
       from += 1;
       to += 1;
     }
@@ -535,7 +535,7 @@ export const createMoves = (api) => ({
       groups.splice(to, 0, neighbor);
       const joins = between.splice(from - 1, count);
       between.splice(from - 1, 0, ...joins.slice(1), joins[0]);
-      if (between[to] !== undefined) api.punct.carry(between, to - 1, to);
+      if (between[to] !== undefined) api.trailing.carry(between, to - 1, to);
       from -= 1;
       to -= 1;
     }
