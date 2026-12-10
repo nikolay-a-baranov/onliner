@@ -10,8 +10,8 @@ COPY sandbox ./sandbox
 COPY app ./app
 COPY .github/workflows/build.yml .github/workflows/build.yml
 RUN npm run verify
-ARG ONLINER_BASE_URL=https://futro-s920.jackalope-smoot.ts.net:8443
-RUN ONLINER_BASE_URL="$ONLINER_BASE_URL" npm run build
+ARG ONLINER_BASE_URL
+RUN test -n "$ONLINER_BASE_URL" && ONLINER_BASE_URL="$ONLINER_BASE_URL" npm run build
 RUN node tools/build.js --stage /web
 
 FROM node:24.15.0-bookworm-slim

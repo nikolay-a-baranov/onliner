@@ -40,6 +40,7 @@
     "ledger:digest": "node tools/ledger-digest.js",
     "test:markup-table": "node tools/markup-table-smoke.js",
     "test:publication": "node tools/publication-smoke.js",
+    "test:public-hosts": "node tools/public-host-smoke.js",
     "test:surface-controls": "node tools/surface-controls-smoke.js",
     "test:keypad": "node tools/keypad-smoke.js",
     "test:qa": "node tools/check.js",

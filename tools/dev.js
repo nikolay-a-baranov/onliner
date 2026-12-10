@@ -7,6 +7,20 @@ const {spawn, spawnSync} = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 
+// Environment first, then KEY=VALUE lines of the private file on this host.
+function privateSetting(name) {
+  if (process.env[name]) return process.env[name];
+  const file = process.env.ONLINER_PRIVATE_ENV ||
+    path.join(os.homedir(), ".config/onliner/env");
+  try {
+    const line = fs.readFileSync(file, "utf8").split(/\r?\n/)
+      .find((item) => item.split("=")[0].trim() === name);
+    return line ? line.slice(line.indexOf("=") + 1).trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 function inside() {
   const web = path.join(fs.mkdtempSync(
     path.join(os.tmpdir(), "onliner-web-")), "public");
@@ -117,6 +131,12 @@ function outside() {
     throw new Error("INVALID_DEV_PORT");
   }
 
+  const baseUrl = privateSetting("ONLINER_DEV_URL") ||
+    process.env.ONLINER_BASE_URL;
+  if (!baseUrl) {
+    throw new Error("MISSING_PRIVATE_SETTING:ONLINER_DEV_URL");
+  }
+
   const name = process.env.ONLINER_DEV_CONTAINER || "onliner-dev";
   const workspace = fs.mkdtempSync(
     path.join(os.tmpdir(), "onliner-dev-build-")
@@ -138,10 +158,7 @@ function outside() {
     "-e", "HOME=/tmp",
     "-e", "NODE_PATH=/app/node_modules",
     "-e", "PATH=/app/node_modules/.bin:/usr/local/bin:/usr/bin:/bin",
-    "-e", "ONLINER_BASE_URL=" + (
-      process.env.ONLINER_BASE_URL ||
-      "https://futro-s920.jackalope-smoot.ts.net:8444"
-    ),
+    "-e", "ONLINER_BASE_URL=" + baseUrl,
     "-v", workspace + ":/workspace",
     "-w", "/workspace",
     "--entrypoint", "node"

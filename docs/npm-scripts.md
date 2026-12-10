@@ -85,6 +85,7 @@ release build по-прежнему проходит канонический `n
 | `test:qa` | `tools/check.js` | Versioned fixtures из `tools/fixtures/qa/content/` и известные дефекты HTML/content. |
 | `test:telemetry-foundations` | `tools/telemetry-foundations-smoke.js` | Базовый telemetry contract. |
 | `test:publication` | `tools/publication-smoke.js` | Общую public boundary, отсутствие `archive/` и wiring Pages/Docker/serve. |
+| `test:public-hosts` | `tools/public-host-smoke.js` | Отсутствие хоста tailnet, адресов LAN и путей хоста в исходниках публичной сборки; `--built` проверяет ещё `dist/` и `build/public/`. |
 
 В CI проверки выполняются до production build. Workflow находится в
 [`../.github/workflows/build.yml`](../.github/workflows/build.yml).

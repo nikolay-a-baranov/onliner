@@ -805,14 +805,14 @@ body[data-source-mode="raw"] .layout { grid-template-columns: minmax(0, 1fr); pa
   const ledgerSchema = "onliner.monthly.ledger.v3";
   const ledgerStorageKey = "onliner-ledger-pending";
   const runtime = {
-    localHosts: Object.freeze(["localhost", "127.0.0.1", "futro-s920.jackalope-smoot.ts.net"]),
+    localHosts: Object.freeze(["localhost", "127.0.0.1"]),
     profiles: Object.freeze({
       local: Object.freeze({ archive: true, payroll: true, periodPicker: true }),
       public: Object.freeze({ archive: false, payroll: false, periodPicker: false }),
     }),
     mode() {
       const host = location.hostname.toLowerCase();
-      return runtime.localHosts.includes(host) || host.endsWith(".local") ? "local" : "public";
+      return runtime.localHosts.includes(host) || host.endsWith(".local") || host.endsWith(".ts.net") ? "local" : "public";
     },
     enabled(feature = "") {
       return runtime.profiles[runtime.mode()][feature] === true;

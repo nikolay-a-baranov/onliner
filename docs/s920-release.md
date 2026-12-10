@@ -79,8 +79,8 @@ prepare log. Затем в отдельном согласованном окн�
 npm run release:apply -- <id>
 npm run release:status
 docker inspect onliner --format '{{.Image}} {{.State.Health.Status}}'
-curl --fail --silent --show-error https://futro-s920.jackalope-smoot.ts.net:8443/dist/manifest.json >/dev/null
-curl --fail --silent --show-error https://futro-s920.jackalope-smoot.ts.net:8444/dist/manifest.json >/dev/null
+curl --fail --silent --show-error "$ONLINER_STABLE_URL/dist/manifest.json" >/dev/null
+curl --fail --silent --show-error "$ONLINER_DEV_URL/dist/manifest.json" >/dev/null
 ```
 
 Rollback — только операторское решение для уже активированного id:
@@ -135,3 +135,19 @@ journalctl --user -u onliner-dev -n 100 -f
 упирается в занятое имя и порт 5174. При падении сборки сервис перезапускается
 каждые 15 секунд; причина видна в `journalctl`. Не запускайте `npm run dev`
 вручную, пока сервис активен. Stable `onliner` (:8443) этот сервис не трогает.
+
+## Приватные настройки
+
+Хост tailnet, адреса stable и dev не хранятся в репозитории и не попадают в публичную сборку
+GitHub Pages. Они лежат на S920 вне репозитория, в `~/.config/onliner/env` (права `600`),
+строками `KEY=VALUE`:
+
+- `ONLINER_STABLE_URL` — origin stable (`https://<tailnet-host>:8443`), для `release:prepare/apply`.
+- `ONLINER_DEV_URL` — origin dev (`https://<tailnet-host>:8444`), для `npm run dev`.
+
+Сначала читается переменная окружения, потом этот файл; путь можно сменить через
+`ONLINER_PRIVATE_ENV`. Без значения `release.py` и `dev.js` останавливаются с ошибкой
+`MISSING_PRIVATE_SETTING`, образ без `ONLINER_BASE_URL` не собирается. Клиентский код определяет
+приватный origin по `location` (суффикс `.ts.net`), а `npm test` проверяет `tools/public-host-smoke.js`:
+в исходниках нет хоста tailnet, адресов LAN и путей хоста. После сборки то же самое проверяет
+`node tools/public-host-smoke.js --built` (`dist/` и `build/public/`).

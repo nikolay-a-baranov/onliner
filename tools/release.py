@@ -26,10 +26,29 @@ STATE = Path(os.environ.get(
     "ONLINER_RELEASE_STATE",
     Path.home() / ".local/state/onliner/releases",
 )).resolve()
-STABLE_URL = os.environ.get(
-    "ONLINER_STABLE_URL",
-    "https://futro-s920.jackalope-smoot.ts.net:8443",
-).rstrip("/")
+PRIVATE_ENV = Path(os.environ.get(
+    "ONLINER_PRIVATE_ENV",
+    Path.home() / ".config/onliner/env",
+))
+
+
+def private_setting(name):
+    """Environment first, then KEY=VALUE lines of the private file on this host."""
+    value = os.environ.get(name)
+    if value:
+        return value
+    try:
+        lines = PRIVATE_ENV.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return ""
+    for line in lines:
+        key, separator, rest = line.partition("=")
+        if separator and key.strip() == name:
+            return rest.strip()
+    return ""
+
+
+STABLE_URL = private_setting("ONLINER_STABLE_URL").rstrip("/")
 LOCAL_URL = os.environ.get(
     "ONLINER_STABLE_LOCAL_URL",
     "http://127.0.0.1:5173",
@@ -852,6 +871,12 @@ def parser():
 
 def main(argv=None):
     arguments = parser().parse_args(argv)
+    if not STABLE_URL:
+        print(json.dumps({
+            "status": "FAIL",
+            "error": "MISSING_PRIVATE_SETTING:ONLINER_STABLE_URL",
+        }, ensure_ascii=False, sort_keys=True, indent=2), file=sys.stderr)
+        return 1
     manager = ReleaseManager()
     try:
         if arguments.command == "prepare":

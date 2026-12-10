@@ -4,7 +4,7 @@ const app = {
   modeStorageKey: "bookmarklet-mode",
   guideStyleStorageKey: "bookmarklet-guide-style",
   localBaseStorageKey: "bookmarklet-local-base",
-  defaultLocalBase: "https://192.168.31.112:5500",
+  defaultLocalBase: "https://localhost:5500",
   node: {
     sections() {
       return [...document.querySelectorAll("[data-scope-section]")];

@@ -402,7 +402,7 @@ const start = () => {
       const datasets = await Promise.all([...files].map(async (file) => loader.validate(JSON.parse(await file.text()))));
       loader.set(datasets);
     },
-    localAllowed() { return location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "futro-s920.jackalope-smoot.ts.net" || location.hostname.endsWith(".local"); },
+    localAllowed() { return location.hostname === "localhost" || location.hostname === "127.0.0.1" || /\.ts\.net$/i.test(location.hostname) || location.hostname.endsWith(".local"); },
     async local() {
       if (!loader.localAllowed()) return false;
       const indexUrl = new URL("../../local-data/ledger/index.json", location.href);

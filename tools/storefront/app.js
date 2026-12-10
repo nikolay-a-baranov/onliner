@@ -307,7 +307,7 @@ const app = {
       try {
         const url = new URL(target);
         if (/\.github\.io$/i.test(url.hostname)) return label;
-        if (url.hostname === "futro-s920.jackalope-smoot.ts.net") {
+        if (/\.ts\.net$/i.test(url.hostname)) {
           const environment = {
             "8443": "STB",
             "8444": "DEV",

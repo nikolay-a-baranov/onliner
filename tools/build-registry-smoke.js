@@ -433,7 +433,7 @@ const smoke = {
     assert.match(ledger, /raw\.period\(entry\.period\)/);
     assert.match(ledger, /const interactive = runtime\.enabled\("periodPicker"\) && localArchive\.datasets\.length > 0/);
     assert.match(ledger, /public: Object\.freeze\(\{ archive: false, payroll: false, periodPicker: false \}\)/);
-    assert.match(ledger, /futro-s920\.jackalope-smoot\.ts\.net/);
+    assert.match(ledger, /host\.endsWith\("\.ts\.net"\)/);
     assert.match(ledger, /if \(!runtime\.enabled\("archive"\)\) return false/);
     assert.match(ledger, /return runtime\.enabled\("payroll"\)/);
     assert.match(ledger, /\.table-scroll \{[^}]*scroll-snap-type: y mandatory; scroll-padding-top: 52px;/);
