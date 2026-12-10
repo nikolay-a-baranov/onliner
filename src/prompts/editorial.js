@@ -37,8 +37,11 @@ const rules = {
   },
   punctuation: {
     lines() {
-      return [...library.rules.punctuation];
+      return [...library.rules.punctuation_extra];
     },
+  },
+  categories(names = library.specs.audit.categories) {
+    return names.flatMap((name) => library.rules[name] || []);
   },
 };
 
@@ -113,7 +116,9 @@ const editorialPrompt = {
       const task = library.tasks.audit;
       return [
         ...task.intro,
+        ...rules.categories(),
         ...(punctuation ? rules.punctuation.lines() : []),
+        ...task.forbidden,
         ...(slug ? rules.slug.lines() : task.skip_slug),
         ...(excerpt ? rules.excerpt.lines(excerptLimit) : task.skip_excerpt),
         ...fill(task.output, { excerptLimit }),

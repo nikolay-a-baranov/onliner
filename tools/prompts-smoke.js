@@ -89,7 +89,7 @@ const run = async () => {
   const base = editorialPrompt.audit.build(expected.input.text);
   const withPunctuation = editorialPrompt.audit.build(expected.input.text, { punctuation: true });
   assert.notEqual(withPunctuation, base);
-  const lines = prompts.collect().rules.punctuation;
+  const lines = prompts.collect().rules.punctuation_extra;
   assert.ok(lines.length > 0);
   assert.equal(withPunctuation.split("\n\n").filter((line) => !lines.includes(line)).join("\n\n"), base);
 

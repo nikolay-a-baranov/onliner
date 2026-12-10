@@ -9,7 +9,11 @@
 
     { "id": "rule.slug", "kind": "rule", "file": "rules/slug.md" },
     { "id": "rule.excerpt", "kind": "rule", "file": "rules/excerpt.md" },
-    { "id": "rule.punctuation", "kind": "rule", "file": "rules/punctuation.md", "status": "draft" },
+    { "id": "rule.spelling", "kind": "rule", "file": "rules/spelling.md", "category": "spelling" },
+    { "id": "rule.grammar", "kind": "rule", "file": "rules/grammar.md", "category": "grammar" },
+    { "id": "rule.repeat", "kind": "rule", "file": "rules/repeat.md", "category": "repeat" },
+    { "id": "rule.punctuation", "kind": "rule", "file": "rules/punctuation.md", "category": "punctuation" },
+    { "id": "rule.punctuation_extra", "kind": "rule", "file": "rules/punctuation_extra.md", "status": "draft" },
 
     { "id": "spec.limits", "kind": "spec", "file": "specs/limits.json" },
     { "id": "spec.audit", "kind": "spec", "file": "specs/audit.json" },
