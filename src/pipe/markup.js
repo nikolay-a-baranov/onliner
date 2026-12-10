@@ -1669,8 +1669,20 @@ markup.inline = {
       .trim();
   },
 
-  quoteBody(line) {
-    return line.replace(/<\/?(?:em|strong)\b[^>]*>/gi, "").trim();
+  quoteBody(line, dropStrong = false) {
+    const tags = dropStrong
+      ? /<\/?(?:em|strong)\b[^>]*>/gi
+      : /<\/?em\b[^>]*>/gi;
+    return line.replace(tags, "").trim();
+  },
+
+  strongBalanced(string) {
+    let depth = 0;
+    for (const tag of string.match(/<\/?strong\b[^>]*>/gi) || []) {
+      depth += tag[1] === "/" ? -1 : 1;
+      if (depth < 0) return false;
+    }
+    return depth === 0;
   },
 
   quoteEm(string, strong = false) {
@@ -1687,18 +1699,32 @@ markup.inline = {
     const current = markup.inline.quoteView(line);
     if (current === "\u2014") return line;
     if (!/^\u2014(?:\s|["\u00AB\u201E]|$)/.test(current)) return line;
-    const body = markup.inline.quoteBody(line);
-    const split = body.match(
-      /^(\u2014[\s\S]*?[,.!?\u2026\u00BB])(\s+\u2014\s+\p{Ll}[\s\S]*?)([,.!?\u2026]\s+\u2014\s+)([\s\S]+)$/u,
-    );
-    if (split) {
-      return `${markup.inline.quoteEm(split[1], strong)}${split[2]}${split[3]}${markup.inline.quoteEm(split[4])}`;
-    }
-    const tail = body.match(
-      /^(\u2014[\s\S]*?[,.!?\u2026\u00BB])(\s+\u2014\s+\p{Ll}[\s\S]*)$/u,
-    );
-    if (tail) return `${markup.inline.quoteEm(tail[1], strong)}${tail[2]}`;
-    return markup.inline.quoteEm(body, strong);
+    const render = (dropStrong) => {
+      const body = markup.inline.quoteBody(line, dropStrong);
+      const split = body.match(
+        /^(\u2014[\s\S]*?[,.!?\u2026\u00BB])(\s+\u2014\s+\p{Ll}[\s\S]*?)([,.!?\u2026]\s+\u2014\s+)([\s\S]+)$/u,
+      );
+      if (split) {
+        return {
+          parts: [split[1], split[2], split[3], split[4]],
+          text: `${markup.inline.quoteEm(split[1], strong)}${split[2]}${split[3]}${markup.inline.quoteEm(split[4])}`,
+        };
+      }
+      const tail = body.match(
+        /^(\u2014[\s\S]*?[,.!?\u2026\u00BB])(\s+\u2014\s+\p{Ll}[\s\S]*)$/u,
+      );
+      if (tail) {
+        return {
+          parts: [tail[1], tail[2]],
+          text: `${markup.inline.quoteEm(tail[1], strong)}${tail[2]}`,
+        };
+      }
+      return { parts: [body], text: markup.inline.quoteEm(body, strong) };
+    };
+    const kept = render(strong);
+    return kept.parts.every(markup.inline.strongBalanced)
+      ? kept.text
+      : render(true).text;
   },
 
   quoteParagraphs(string) {
@@ -1741,7 +1767,7 @@ markup.inline = {
           return `<em>${emOnly[1].replace(/<\/?em>/gi, "")}</em>`;
         }
         const strongOnly = line.match(
-          /^\s*((?:<strong>[\s\S]*?<\/strong>|[ \t])+)\s*$/i,
+          /^\s*((?:<strong>(?:(?!<\/?strong>)[\s\S])*<\/strong>|[ \t])+)\s*$/i,
         );
         if (strongOnly && /<strong>/i.test(strongOnly[1])) {
           return `<strong>${strongOnly[1].replace(/<\/?strong>/gi, "")}</strong>`;

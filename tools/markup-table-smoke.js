@@ -63,6 +63,47 @@ const rows = (value) =>
   assert.match(aligned, /<td align="center">5,46<\/td>/);
   assert.match(aligned, /<td align="center">4,80<\/td>/);
   assert.match(aligned, /<td align="center">3,00<\/td>/);
+  const prepare = (value) => markup.normalize.prepare(value);
+  const keepsStrong = [
+    [
+      "<p>— Мы <strong>обязательно</strong> приедем, — сказал Иван.</p>",
+      "<p><em>— Мы <strong>обязательно</strong> приедем,</em> — сказал Иван.</p>",
+    ],
+    [
+      "<p>— Привет! — ответил <strong>Пётр</strong>.</p>",
+      "<p><em>— Привет!</em> — ответил <strong>Пётр</strong>.</p>",
+    ],
+    [
+      "<p><strong>— Вся реплика жирным.</strong></p>",
+      "<p><em><strong>— Вся реплика жирным.</strong></em></p>",
+    ],
+    [
+      "<p>— Раз <em>два</em> три, — сказал он.</p>",
+      "<p><em>— Раз два три,</em> — сказал он.</p>",
+    ],
+    [
+      "<p>— Раз, <strong>два, — сказал он, — три</strong> четыре.</p>",
+      "<p><em>— Раз, два,</em> — сказал он, — <em>три четыре.</em></p>",
+    ],
+    [
+      "<p>Он сказал, что <strong>обязательно</strong> приедет.</p>",
+      "<p>Он сказал, что <strong>обязательно</strong> приедет.</p>",
+    ],
+  ];
+  keepsStrong.forEach(([source, expected]) => {
+    const result = prepare(source);
+    assert.equal(result, expected, source);
+    assert.equal(prepare(result), result, `idempotent: ${source}`);
+  });
+  assert.equal(
+    prepare("<strong>Раз</strong> обычный <strong>три</strong>"),
+    "<strong>Раз</strong> обычный <strong>три</strong>",
+  );
+  assert.equal(
+    prepare("<strong>Раз</strong> <strong>два</strong>"),
+    "<strong>Раз два</strong>",
+  );
+  assert.equal(prepare("<strong>Раз два</strong>"), "<strong>Раз два</strong>");
   console.log("markup table structure smoke: ok");
 })().catch((error) => {
   console.error(error);
